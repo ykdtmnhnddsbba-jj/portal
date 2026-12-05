@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美術検定4級 100作品クイズ</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#2a2622;--sub:#6f675e;--line:#e4ded4;--acc:#8a3b2e;--w:#2f5d8a;--j:#a2452c;--ok:#2e7d4f;--ng:#c0392b;--chk:#d9a400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.02em}
+h2{font-size:16px;margin:20px 0 8px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
+button:active{transform:scale(.98)}
+.btn-main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.btn-ghost{background:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.who{display:flex;align-items:center;gap:6px;font-size:14px}
+.who b{font-size:15px}
+.bar{height:12px;background:#ece7de;border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.prog-row{margin:10px 0}
+.prog-row .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{text-align:left;padding:12px 14px}
+.modes button small{display:block;color:var(--sub);font-size:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:6px 12px;font-size:14px;border-radius:20px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.muted{color:var(--sub);font-size:13px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub);margin-bottom:8px}
+.dots{display:flex;gap:4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#ddd6ca;display:block}
+.dots i.ok{background:var(--ok)}.dots i.ng{background:var(--ng)}.dots i.cur{outline:2px solid var(--ink)}
+.qimg{width:100%;max-height:46vh;object-fit:contain;background:#efebe4;border-radius:12px;display:block}
+.qtext{font-size:18px;font-weight:700;margin:12px 0}
+.qsub{font-size:15px;background:#f1ece3;border-radius:10px;padding:8px 12px;margin-top:8px}
+.choices{display:grid;gap:8px}
+.choices button{text-align:left;font-size:16px;padding:14px;min-height:52px}
+.choices button.ok{background:#e3f3e9;border-color:var(--ok);font-weight:700}
+.choices button.ng{background:#fbe6e3;border-color:var(--ng)}
+.choices button:disabled{cursor:default}
+.fb{margin-top:12px;border-radius:14px;padding:14px}
+.fb.ok{background:#e9f6ee}.fb.ng{background:#fdeeec}
+.fb .t{font-weight:700;font-size:17px;margin-bottom:6px}
+.info{font-size:14px}
+.info dt{color:var(--sub);float:left;width:5.5em;clear:left}
+.info dd{margin:0 0 2px 5.5em}
+.star{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:14px;background:#fff}
+.star.on{background:#fff6d6;border-color:var(--chk);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.big{font-size:44px;font-weight:800;text-align:center;margin:8px 0 0}
+.center{text-align:center}
+.list .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.list img,.list .noimg{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#efebe4}
+.noimg{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--sub)}
+.list .tx{flex:1;min-width:0;font-size:14px}
+.list .tx b{display:block;font-size:15px}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;color:#fff;vertical-align:middle;margin-right:4px}
+.tag.w{background:var(--w)}.tag.j{background:var(--j)}
+.zk{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.zk button{padding:0;overflow:hidden;border-radius:10px;position:relative;text-align:left;background:#fff}
+.zk img,.zk .noimg{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.zk .cap{font-size:11px;padding:4px 6px;line-height:1.3;height:3.2em;overflow:hidden}
+.zk .m{position:absolute;top:4px;left:4px;font-size:11px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:0 5px}
+.zk .s{position:absolute;top:2px;right:6px;font-size:16px}
+.lv{height:4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.modal .card{width:100%;max-width:720px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;margin:0}
+.profiles{display:grid;gap:10px}
+.profiles button{display:flex;align-items:center;gap:12px;font-size:18px;padding:16px}
+.profiles button .em{font-size:30px}
+input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}
+.emo{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.emo button{font-size:24px;padding:4px 8px}
+.emo button.on{border-color:var(--ink);background:#f1ece3}
+.era{display:grid;grid-template-columns:7em 1fr 3em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.credit{font-size:11px;color:var(--sub);margin-top:24px}
+.credit a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// r:w=西洋 j=日本 / t:作品 a:作者 y:制作年 o:作者の出身(西洋) e:時代(日本) s:様式・ジャンル p:所蔵 im:画像 f:Wikimedia元ファイル pt:ポイント
+const W=[
+{n:1,im:"w1",f:"Giotto - Scrovegni - -31- - Kiss of Judas.jpg",r:"w",t:"ユダの接吻",a:"ジョット",y:"1304〜06年頃",o:"イタリア（フィレンツェ近郊）",s:"ルネサンスの先駆け（ゴシック末期）",pt:"パドヴァのスクロヴェーニ礼拝堂の壁画。人物に重さと感情を与え「西洋絵画の父」と呼ばれる。"},
+{n:2,im:"w2",f:"The_Arnolfini_portrait_(1434).jpg",r:"w",t:"アルノルフィーニ夫妻の肖像",a:"ヤン・ファン・エイク",y:"1434年",o:"フランドル（現ベルギー）",s:"初期フランドル派（北方ルネサンス）",pt:"油彩技法を完成させた画家。奥の凸面鏡に画家自身らしき人物が映る。"},
+{n:3,im:"w3",f:"Botticelli-primavera.jpg",r:"w",t:"春（プリマヴェーラ）",a:"ボッティチェッリ",y:"1480年頃",o:"イタリア（フィレンツェ）",s:"初期ルネサンス",pt:"メディチ家ゆかりの作品。中央にヴィーナス、約190種類の花が描かれる。"},
+{n:4,r:"w",t:"ヴィーナスの誕生",a:"ボッティチェッリ",y:"1485年頃",o:"イタリア（フィレンツェ）",s:"初期ルネサンス",im:"venus",f:"Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg",pt:"海の泡から生まれたヴィーナスが貝殻に乗って岸に着く場面。ウフィツィ美術館。"},
+{n:5,im:"w5",f:"The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",r:"w",t:"最後の晩餐",a:"レオナルド・ダ・ヴィンチ",y:"1495〜98年",o:"イタリア（ヴィンチ村）",s:"盛期ルネサンス",pt:"ミラノの修道院の食堂の壁画。一点透視図法でキリストに視線が集まる。"},
+{n:6,im:"w6",f:"Dürer_Alte_Pinakothek.jpg",r:"w",t:"自画像（1500年）",a:"デューラー",y:"1500年",o:"ドイツ（ニュルンベルク）",s:"北方ルネサンス（ドイツ）",pt:"正面向きでキリストのように描いた自画像。版画でも有名。"},
+{n:7,r:"w",t:"モナ・リザ",a:"レオナルド・ダ・ヴィンチ",y:"1503〜19年頃",o:"イタリア（ヴィンチ村）",s:"盛期ルネサンス",im:"mona",f:"Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg",pt:"輪郭をぼかすスフマートと空気遠近法。ルーヴル美術館。"},
+{n:8,im:"w8",f:"The_Garden_of_earthly_delights.jpg",r:"w",t:"快楽の園",a:"ヒエロニムス・ボス",y:"1500年頃",o:"ネーデルラント（現オランダ）",s:"初期フランドル派（北方ルネサンス）",pt:"三連祭壇画。奇妙な生き物があふれる幻想的な世界。プラド美術館。"},
+{n:9,r:"w",t:"アテネの学堂",a:"ラファエロ",y:"1509〜11年",o:"イタリア（ウルビーノ）",s:"盛期ルネサンス",im:"athens",f:"\"The_School_of_Athens\"_by_Raffaello_Sanzio_da_Urbino.jpg",pt:"ヴァチカン宮殿の壁画。中央にプラトンとアリストテレス。"},
+{n:10,im:"w10",f:"Raphael_Madonna_della_seggiola.jpg",r:"w",t:"椅子の聖母",a:"ラファエロ",y:"1513〜14年頃",o:"イタリア（ウルビーノ）",s:"盛期ルネサンス",pt:"円形の画面（トンド）に聖母子と幼い洗礼者ヨハネ。ピッティ宮殿。"},
+{n:11,im:"w11",f:"Last_Judgement_(Michelangelo).jpg",r:"w",t:"最後の審判",a:"ミケランジェロ",y:"1536〜41年",o:"イタリア（トスカーナ地方カプレーゼ）",s:"盛期ルネサンス〜マニエリスム",pt:"システィーナ礼拝堂の祭壇壁画。中央のキリストが人々を裁く。"},
+{n:12,im:"w12",f:"Tiziano_-_Venere_di_Urbino_-_Google_Art_Project.jpg",r:"w",t:"ウルビーノのヴィーナス",a:"ティツィアーノ",y:"1538年",o:"イタリア（ヴェネツィア共和国領カドーレ）",s:"盛期ルネサンス（ヴェネツィア派）",pt:"横たわる裸婦像の手本。のちのマネ『オランピア』に影響。"},
+{n:13,im:"w13",f:"Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg",r:"w",t:"雪中の狩人",a:"ピーテル・ブリューゲル（父）",y:"1565年",o:"ブラバント（現ベルギー・オランダ周辺）",s:"北方ルネサンス（フランドル）",pt:"月暦画の連作の1枚。農民の暮らしと冬の風景。ウィーン美術史美術館。"},
+{n:14,im:"w14",f:"El GRECO (Domenikos Theotokopoulos) - Annunciation - Google Art Project.jpg",r:"w",t:"受胎告知",a:"エル・グレコ",y:"1590年頃〜1603年",o:"ギリシャ（クレタ島）",s:"マニエリスム（スペインで活躍）",pt:"日本の大原美術館（岡山・倉敷）にある作品。引き伸ばされた人体が特徴。"},
+{n:15,im:"w15",f:"Death_of_the_Virgin-Caravaggio_(1606).jpg",r:"w",t:"聖母の死",a:"カラヴァッジョ",y:"1601〜06年頃",o:"イタリア（ミラノ）",s:"バロック（イタリア）",pt:"強い明暗対比。聖母を普通の女性のように描き、注文主に受け取りを拒まれた。"},
+{n:16,im:"w16",f:"Peter Paul Rubens - The Landing of Marie de Médicis at Marseilles - WGA20337.jpg",r:"w",t:"マリー・ド・メディシスのマルセイユ上陸",a:"ルーベンス",y:"1622〜25年",o:"ドイツ（ジーゲン）生まれ、フランドルで活躍",s:"バロック（フランドル）",pt:"フランス王妃の生涯を描いた連作の1枚。豪華で動きのある画面。"},
+{n:17,r:"w",t:"夜警",a:"レンブラント",y:"1642年",o:"オランダ（ライデン）",s:"バロック（オランダ）",im:"night",f:"The_Night_Watch_-_HD.jpg",pt:"市民の自警団の集団肖像画。光と影の劇的な演出。アムステルダム国立美術館。"},
+{n:18,r:"w",t:"ラス・メニーナス",a:"ベラスケス",y:"1656年",o:"スペイン（セビーリャ）",s:"バロック（スペイン）",im:"menin",f:"Las_Meninas,_by_Diego_Velázquez,_from_Prado_in_Google_Earth.jpg",pt:"王女マルガリータと女官たち。画家自身も描かれ、奥の鏡に国王夫妻。プラド美術館。"},
+{n:19,r:"w",t:"真珠の耳飾りの少女",a:"フェルメール",y:"1665年頃",o:"オランダ（デルフト）",s:"バロック（オランダ）",im:"pearl",f:"1665_Girl_with_a_Pearl_Earring.jpg",pt:"青いターバンは高価なラピスラズリ（ウルトラマリン）。マウリッツハイス美術館。"},
+{n:20,im:"w20",f:"L'Embarquement_pour_Cythère,_by_Antoine_Watteau,_from_C2RMF_retouched.jpg",r:"w",t:"シテール島の巡礼",a:"ヴァトー",y:"1717年",o:"フランス（ヴァランシエンヌ）",s:"ロココ",pt:"恋人たちの優雅な野外の宴「雅宴画（フェート・ギャラント）」。ルーヴル美術館。"},
+{n:21,im:"w21",f:"Death_of_Marat_by_David.jpg",r:"w",t:"マラーの死",a:"ダヴィッド",y:"1793年",o:"フランス（パリ）",s:"新古典主義",pt:"フランス革命の指導者マラーが浴槽で暗殺された場面。"},
+{n:22,im:"w22",f:"Goya_Maja_naga2.jpg",r:"w",t:"裸のマハ",a:"ゴヤ",y:"1797〜1800年頃",o:"スペイン（アラゴン地方フエンデトードス）",s:"ロマン主義の先駆け（スペイン）",pt:"同じポーズの『着衣のマハ』と対になる。プラド美術館。"},
+{n:23,im:"w23",f:"La_grande_odalisque_-_Jean-Auguste_Dominique_Ingres_-_Musée_du_Louvre_Peintures_RF_1158.jpg",r:"w",t:"グランド・オダリスク",a:"アングル",y:"1814年",o:"フランス（モントーバン）",s:"新古典主義",pt:"背骨が長すぎると言われた、美しさを優先した裸婦。オダリスク＝ハーレムの女性。"},
+{n:24,im:"w24",f:"El_Tres_de_Mayo,_by_Francisco_de_Goya,_from_Prado_thin_black_margin.jpg",r:"w",t:"マドリード、1808年5月3日",a:"ゴヤ",y:"1814年",o:"スペイン（アラゴン地方フエンデトードス）",s:"ロマン主義の先駆け（スペイン）",pt:"ナポレオン軍による市民の銃殺。両手を上げた白いシャツの男が中心。"},
+{n:25,im:"w25",f:"JEAN_LOUIS_THÉODORE_GÉRICAULT_-_La_Balsa_de_la_Medusa_(Museo_del_Louvre,_1818-19).jpg",r:"w",t:"メデューズ号の筏",a:"ジェリコー",y:"1818〜19年",o:"フランス（ルーアン）",s:"ロマン主義",pt:"実際に起きた難破事件を描いた大作。ピラミッド型の構図。ルーヴル美術館。"},
+{n:26,r:"w",t:"民衆を導く自由の女神",a:"ドラクロワ",y:"1830年",o:"フランス（パリ近郊）",s:"ロマン主義",im:"liberty",f:"Eugène_Delacroix_-_La_liberté_guidant_le_peuple.jpg",pt:"七月革命を描く。三色旗を掲げる女神マリアンヌ。ルーヴル美術館。"},
+{n:27,im:"w27",f:"Rain_Steam_and_Speed_the_Great_Western_Railway.jpg",r:"w",t:"雨、蒸気、速度―グレート・ウェスタン鉄道",a:"ターナー",y:"1844年",o:"イギリス（ロンドン）",s:"ロマン主義（イギリス）",pt:"雨の中を走る蒸気機関車。光と大気の表現は印象派の先駆け。"},
+{n:28,im:"w28",f:"Jean-François_Millet_-_The_Sower_-_Google_Art_Project.jpg",r:"w",t:"種まく人",a:"ミレー",y:"1850年",o:"フランス（ノルマンディー地方グリュシー）",s:"写実主義（バルビゾン派）",pt:"働く農民を力強く描く。日本の山梨県立美術館にも1点ある。"},
+{n:29,r:"w",t:"オフィーリア",a:"ミレイ",y:"1851〜52年",o:"イギリス（サウサンプトン）",s:"ラファエル前派",im:"ophelia",f:"John_Everett_Millais_-_Ophelia_-_Google_Art_Project.jpg",pt:"シェイクスピア『ハムレット』の悲劇のヒロイン。草花を細密に描く。テート・ブリテン。"},
+{n:30,im:"w30",f:"Courbet_LAtelier_du_peintre.jpg",r:"w",t:"画家のアトリエ",a:"クールベ",y:"1854〜55年",o:"フランス（オルナン）",s:"写実主義",pt:"万博で落選し、自ら個展「レアリスム館」を開いた。オルセー美術館。"},
+{n:31,im:"w31",f:"Edouard_Manet_-_Luncheon_on_the_Grass_-_Google_Art_Project.jpg",r:"w",t:"草上の昼食",a:"マネ",y:"1863年",o:"フランス（パリ）",s:"印象派の先駆け",pt:"落選展で大スキャンダルに。服を着た男性と裸の女性。オルセー美術館。"},
+{n:32,im:"w32",f:"Edouard_Manet_-_Olympia_-_Google_Art_ProjectFXD.jpg",r:"w",t:"オランピア",a:"マネ",y:"1863年",o:"フランス（パリ）",s:"印象派の先駆け",pt:"ティツィアーノのヴィーナスを現代の娼婦に置きかえた。オルセー美術館。"},
+{n:33,im:"w33",f:"Camille Corot - Woman with a Pearl.jpg",r:"w",t:"真珠の女",a:"コロー",y:"1868〜70年頃",o:"フランス（パリ）",s:"写実主義（バルビゾン派）",pt:"『モナ・リザ』を思わせるポーズ。額の飾りは真珠ではなく木の葉。ルーヴル美術館。"},
+{n:34,r:"w",t:"印象・日の出",a:"モネ",y:"1872年",o:"フランス（パリ）",s:"印象派",im:"impr",f:"Monet_-_Impression,_Sunrise.jpg",pt:"「印象派」という名前の由来になった作品。ル・アーヴルの港。"},
+{n:35,im:"w35",f:"Edgar_Degas_-_In_a_Café_-_Google_Art_Project_2.jpg",r:"w",t:"アブサン（カフェにて）",a:"ドガ",y:"1875〜76年",o:"フランス（パリ）",s:"印象派",pt:"カフェで強い酒アブサンを前にぼんやり座る女性。都会の孤独。"},
+{n:36,im:"w36",f:"Edgar Degas - Ballet (L'Étoile).jpg",r:"w",t:"エトワール（舞台の踊り子）",a:"ドガ",y:"1876〜77年頃",o:"フランス（パリ）",s:"印象派",pt:"パステル画。上から見下ろす大胆な構図。バレエの踊り子はドガの代表的な主題。"},
+{n:37,r:"w",t:"ムーラン・ド・ラ・ギャレットの舞踏会",a:"ルノワール",y:"1876年",o:"フランス（リモージュ）",s:"印象派",im:"moulin",f:"Auguste_Renoir_-_Dance_at_Le_Moulin_de_la_Galette_-_Google_Art_Project.jpg",pt:"モンマルトルのダンスホール。木漏れ日がまだらに人々を照らす。オルセー美術館。"},
+{n:38,r:"w",t:"サント＝ヴィクトワール山",a:"セザンヌ",y:"1880年代〜1906年（連作）",o:"フランス（エクス＝アン＝プロヴァンス）",s:"ポスト印象派",im:"cez",f:"Paul_Cezanne_-_Montagne_Sainte-Victoire_-_Google_Art_Project.jpg",pt:"故郷の山をくり返し描いた。「近代絵画の父」でキュビスムに影響。"},
+{n:39,r:"w",t:"グランド・ジャット島の日曜日の午後",a:"スーラ",y:"1884〜86年",o:"フランス（パリ）",s:"新印象派（点描）",im:"seurat",f:"A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg",pt:"小さな色の点を並べる点描法。シカゴ美術館。"},
+{n:40,im:"w40",f:"Vincent_Willem_van_Gogh_127.jpg",r:"w",t:"ひまわり",a:"ゴッホ",y:"1888年",o:"オランダ（ズンデルト）",s:"ポスト印象派",pt:"アルルでゴーガンを迎えるために描いた連作。日本のSOMPO美術館にも1点ある。"},
+{n:41,im:"w41",f:"Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg",r:"w",t:"アルルの寝室（ファン・ゴッホの寝室）",a:"ゴッホ",y:"1888年",o:"オランダ（ズンデルト）",s:"ポスト印象派",pt:"アルルの「黄色い家」の自分の寝室。平らな色面は浮世絵の影響。"},
+{n:42,im:"w42",f:"Paul_Gauguin_056.jpg",r:"w",t:"タヒチの女たち",a:"ゴーガン（ゴーギャン）",y:"1891年",o:"フランス（パリ）",s:"ポスト印象派（総合主義）",pt:"文明を離れタヒチへ。鮮やかな色と平面的な画面。オルセー美術館。"},
+{n:43,im:"w43",f:"Henri_de_Toulouse-Lautrec,_Moulin_Rouge_-_La_Goulue,_1891_-_The_Metropolitan_Museum_of_Art.jpg",r:"w",t:"ムーラン・ルージュ",a:"トゥールーズ＝ロートレック",y:"1891年",o:"フランス（アルビ）",s:"ポスト印象派",pt:"リトグラフのポスター。踊り子ラ・グーリュと影絵のような踊り手ヴァランタン。"},
+{n:44,r:"w",t:"叫び",a:"ムンク",y:"1893年",o:"ノルウェー（ロイテン）",s:"表現主義の先駆け（象徴主義）",im:"scream",f:"Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg",pt:"叫んでいるのではなく「自然をつらぬく叫び」に耳をふさぐ人物。不安を描いた。"},
+{n:45,r:"w",t:"接吻",a:"クリムト",y:"1907〜08年",o:"オーストリア（ウィーン近郊）",s:"ウィーン分離派",im:"kiss",f:"The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg",pt:"金箔を使った「黄金様式」の代表作。ベルヴェデーレ宮殿。"},
+{n:46,r:"w",t:"アヴィニョンの娘たち",a:"ピカソ",y:"1907年",o:"スペイン（マラガ）",s:"キュビスム",pt:"キュビスムの出発点。アフリカ彫刻の影響を受けた顔。ニューヨーク近代美術館。"},
+{n:47,im:"w47",f:"Henri_Rousseau_-_Le_Rêve_-_Google_Art_Project.jpg",r:"w",t:"夢",a:"アンリ・ルソー",y:"1910年",o:"フランス（ラヴァル）",s:"素朴派（ナイーヴ・アート）",pt:"ジャングルのソファに横たわる女性。税関吏だったので「税関吏ルソー」。"},
+{n:48,r:"w",t:"階段を降りる裸体 No.2",a:"デュシャン",y:"1912年",o:"フランス（ノルマンディー地方）",s:"キュビスム・未来派の影響（のちダダ）",pt:"動きを連続写真のように重ねた。のちに便器の作品『泉』で有名に。"},
+{n:49,im:"w49",f:"Composition_VII_-_Wassily_Kandinsky,_GAC.jpg",r:"w",t:"コンポジションVII",a:"カンディンスキー",y:"1913年",o:"ロシア（モスクワ）",s:"抽象絵画（青騎士）",pt:"音楽のような色と形だけの絵。抽象絵画の創始者の一人。"},
+{n:50,r:"w",t:"街の神秘と憂愁",a:"デ・キリコ",y:"1914年",o:"ギリシャ（ヴォロス）生まれのイタリア人",s:"形而上絵画",pt:"輪回しをする少女と長い影。不安で謎めいた街。シュルレアリスムに影響。"},
+{n:51,im:"w51",f:"Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg",r:"w",t:"睡蓮、雲",a:"モネ",y:"1915〜26年",o:"フランス（パリ）",s:"印象派",pt:"オランジュリー美術館の楕円形の部屋を囲む大装飾画。ジヴェルニーの庭の池。"},
+{n:52,r:"w",t:"誕生日",a:"シャガール",y:"1915年",o:"ロシア帝国（ヴィテブスク、現ベラルーシ）",s:"エコール・ド・パリ",pt:"恋人ベラと宙に浮かんでキスする幸せな絵。愛の画家。"},
+{n:53,im:"w53",f:"Amedeo Modigliani 025.jpg",r:"w",t:"黄色いセーターを着たジャンヌ・エビュテルヌ",a:"モディリアーニ",y:"1918〜19年",o:"イタリア（リヴォルノ）",s:"エコール・ド・パリ",pt:"細長い首と顔、瞳のないアーモンド形の目。恋人ジャンヌを描いた。"},
+{n:54,r:"w",t:"記憶の固執",a:"ダリ",y:"1931年",o:"スペイン（カタルーニャ地方フィゲラス）",s:"シュルレアリスム",pt:"ぐにゃりと溶けた時計。夢のような世界。ニューヨーク近代美術館。"},
+{n:55,im:"w55",f:"Ad_Parnassum_(originaler,_gefasster_Holzrahmen),_Paul_Klee_(1932).jpg",r:"w",t:"パルナッソス山へ",a:"クレー",y:"1932年",o:"スイス（ベルン近郊）",s:"抽象（バウハウス、青騎士）",pt:"小さな色の四角でモザイクのように描いた点描風の作品。ベルン美術館。"},
+{n:56,r:"w",t:"聖顔",a:"ルオー",y:"1933年",o:"フランス（パリ）",s:"フォーヴィスム周辺・表現主義",pt:"ヴェロニカの布に写ったキリストの顔。ステンドグラスのような太い輪郭線。"},
+{n:57,r:"w",t:"ゲルニカ",a:"ピカソ",y:"1937年",o:"スペイン（マラガ）",s:"キュビスム以後のピカソ",pt:"スペイン内戦中の無差別爆撃への抗議。白黒の大作。ソフィア王妃芸術センター。"},
+{n:58,im:"w58",f:"Piet_Mondrian,_1942_-_Broadway_Boogie_Woogie.jpg",r:"w",t:"ブロードウェイ・ブギウギ",a:"モンドリアン",y:"1942〜43年",o:"オランダ（アメルスフォールト）",s:"抽象（デ・ステイル、新造形主義）",pt:"ニューヨークの街とジャズのリズム。赤・青・黄の小さな四角。"},
+{n:59,r:"w",t:"光の帝国",a:"マグリット",y:"1950年代（連作）",o:"ベルギー（レシーヌ）",s:"シュルレアリスム",pt:"空は昼なのに、地上は街灯がともる夜。ありえない組み合わせ。"},
+{n:60,r:"w",t:"キャンベルスープ缶",a:"ウォーホル",y:"1962年",o:"アメリカ（ピッツバーグ）",s:"ポップ・アート",pt:"大量生産の商品をシルクスクリーンなどで並べた。32種類の缶。"},
+{n:61,im:"w61",f:"Takamat1.jpg",r:"j",t:"高松塚古墳壁画",a:"",y:"7世紀末〜8世紀初め",e:"飛鳥時代",s:"古墳壁画",p:"文化庁（奈良県明日香村）",pt:"1972年に発見。色鮮やかな「飛鳥美人」と呼ばれる女子群像。"},
+{n:62,r:"j",t:"源氏物語絵巻",a:"",y:"12世紀前半",e:"平安時代",s:"やまと絵・絵巻物",p:"徳川美術館・五島美術館",im:"genji",f:"Genji_emaki_azumaya.jpg",pt:"屋根を取り払って上から見る「吹抜屋台」、顔は「引目鉤鼻」。"},
+{n:63,r:"j",t:"鳥獣人物戯画",a:"",y:"12〜13世紀",e:"平安〜鎌倉時代",s:"絵巻物（白描）",p:"高山寺（京都）",im:"choju",f:"Chouju_sumo2.jpg",pt:"ウサギやカエルが人間のように遊ぶ。墨の線だけで描いた「日本最古の漫画」。"},
+{n:64,im:"w64",f:"Bodhidharma.and.Huike-Sesshu.Toyo.jpg",r:"j",t:"慧可断臂図",a:"雪舟",y:"1496年",e:"室町時代",s:"水墨画",p:"斉年寺（愛知）",pt:"達磨に弟子入りを願う慧可が自分の腕を切って覚悟を示す場面。77歳の作。"},
+{n:65,r:"j",t:"唐獅子図屏風",a:"狩野永徳",y:"16世紀後半",e:"安土桃山時代",s:"狩野派・障屏画",p:"皇居三の丸尚蔵館",im:"karajishi",f:"Kano_Eitoku_002.jpg",pt:"金地に巨大な獅子。豪快な桃山の障屏画。豊臣秀吉ゆかりとされる。"},
+{n:66,r:"j",t:"松林図屏風",a:"長谷川等伯",y:"16世紀末",e:"安土桃山時代",s:"水墨画",p:"東京国立博物館",im:"shorin",f:"Hasegawa_Tohaku_-_Pine_Trees_(Shōrin-zu_byōbu)_-_left_hand_screen.jpg",pt:"霧にかすむ松林を墨の濃淡だけで表した。日本の水墨画の最高傑作の一つ。"},
+{n:67,r:"j",t:"風神雷神図屏風",a:"俵屋宗達",y:"17世紀前半",e:"江戸時代",s:"琳派",p:"建仁寺（京都）",im:"fujin",f:"Wind_God_and_Thunder_God_Screens_by_Tawaraya_Sotatsu_low-res.png",pt:"金地の左右に風神と雷神。のちに尾形光琳や酒井抱一が模写した。"},
+{n:68,im:"w68",f:"Staying cool under an arbour of evening glory detail.jpg",r:"j",t:"夕顔棚納涼図屏風",a:"久隅守景",y:"17世紀後半",e:"江戸時代",s:"狩野派から出た風俗画",p:"東京国立博物館",pt:"夕顔の棚の下で夕涼みする親子三人。素朴な農民の暮らし。"},
+{n:69,r:"j",t:"見返り美人図",a:"菱川師宣",y:"17世紀後半",e:"江戸時代",s:"浮世絵（肉筆画）",p:"東京国立博物館",im:"mikaeri",f:"Hishikawa_Moronobu_-_Beauty_Looking_Back_-_Google_Art_Project.jpg",pt:"振り返る女性の肉筆画。師宣は「浮世絵の祖」。切手にもなった。"},
+{n:70,r:"j",t:"燕子花図屏風",a:"尾形光琳",y:"18世紀初め",e:"江戸時代",s:"琳派",p:"根津美術館（東京）",im:"kaki",f:"KORIN-Irises-R.jpg",pt:"金地に群青と緑青だけでカキツバタをリズミカルに並べた。『伊勢物語』八橋の場面。"},
+{n:71,im:"w71",f:"Bodhidarma.jpg",r:"j",t:"達磨図",a:"白隠慧鶴",y:"18世紀（白隠の晩年）",e:"江戸時代",s:"禅画",p:"萬壽寺（大分県大分市）",pt:"太くかすれた墨線の大きな達磨の顔。白隠は「臨済宗中興の祖」。"},
+{n:72,im:"w72",r:"j",t:"群仙図屏風",a:"曾我蕭白",y:"1764年頃",e:"江戸時代",s:"奇想の画家",p:"文化庁",pt:"仙人たちをどぎつい色と奇怪な姿で描いた。「奇想の画家」の一人。"},
+{n:73,r:"j",t:"動植綵絵「南天雄鶏図」",a:"伊藤若冲",y:"1757〜66年頃",e:"江戸時代",s:"奇想の画家",p:"皇居三の丸尚蔵館",im:"jakuchu",f:"Itō_Jakuchū_-_Black_rooster_and_nandin_(Colorful_Realm_of_Living_Beings).jpg",pt:"30幅の『動植綵絵』の1幅。黒い雄鶏と赤い南天の実を細密に。京都・錦市場の青物問屋出身。"},
+{n:74,im:"w74",f:"Suzuki Harunobu - Woman Visiting the Shrine in the Night - Google Art Project.jpg",r:"j",t:"雨夜の宮詣（見立蟻通明神）",a:"鈴木春信",y:"1767〜68年頃",e:"江戸時代",s:"浮世絵（錦絵）",p:"版画のため複数が現存",pt:"多色刷りの「錦絵」を始めた春信。雨の夜に傘を差す可憐な女性。"},
+{n:75,im:"w75",f:"Okyo Pines left.jpg",r:"j",t:"雪松図屏風",a:"円山応挙",y:"18世紀後半",e:"江戸時代",s:"円山派（写生画）",p:"三井記念美術館（東京）",pt:"紙の白地を残して雪を表した。写生を重んじた応挙の代表作で国宝。"},
+{n:76,im:"w76",f:"Tiger, by Nagasawa Rosetsu.jpg",r:"j",t:"虎図襖",a:"長沢芦雪",y:"1786年",e:"江戸時代",s:"円山派・奇想の画家",p:"無量寺（和歌山県串本町）",pt:"襖いっぱいに飛び出してきそうな大きな虎。応挙の弟子。"},
+{n:77,im:"w77",f:"A black hawk and two crows by Yosa Buson.jpg",r:"j",t:"鳶鴉図（鴉図）",a:"与謝蕪村",y:"1778〜83年頃",e:"江戸時代",s:"文人画（南画）",p:"北村美術館（京都）",pt:"風雨の中の鳶と雪の中の鴉の対幅。俳人としても有名。"},
+{n:78,im:"w78",f:"Flickr_-_…trialsanderrors_-_Utamaro,_Young_lady_blowing_on_a_poppin,_1790.jpg",r:"j",t:"婦女人相十品「ポッピンを吹く娘」",a:"喜多川歌麿",y:"1792〜93年頃",e:"江戸時代",s:"浮世絵（美人画・大首絵）",p:"版画のため複数が現存",pt:"ガラスのおもちゃポッピン（ビードロ）を吹く娘。美人大首絵の名手。"},
+{n:79,r:"j",t:"三世大谷鬼次の奴江戸兵衛",a:"東洲斎写楽",y:"1794年",e:"江戸時代",s:"浮世絵（役者絵・大首絵）",p:"版画のため複数が現存",im:"shara",f:"Toshusai_Sharaku-_Otani_Oniji,_1794.jpg",pt:"役者の顔を誇張した大首絵。黒雲母摺の背景。約10か月だけ活動した謎の絵師。"},
+{n:80,im:"w80",f:"Summer_and_Autumn_Flower_Plants_(left).jpg",r:"j",t:"夏秋草図屏風",a:"酒井抱一",y:"1821年頃",e:"江戸時代",s:"琳派（江戸琳派）",p:"東京国立博物館",pt:"光琳の『風神雷神図』の裏に描いた。雨に打たれる夏草と風になびく秋草。"},
+{n:81,r:"j",t:"冨嶽三十六景「神奈川沖浪裏」",a:"葛飾北斎",y:"1831年頃",e:"江戸時代",s:"浮世絵（風景画）",p:"版画のため複数が現存",im:"wave",f:"Tsunami_by_hokusai_19th_century.jpg",pt:"大波の向こうに小さな富士山。プルシアンブルー（ベロ藍）を使用。ドビュッシーにも影響。"},
+{n:82,im:"w82",f:"Shōno Hakuu-東海道五十三次之内 庄野 白雨-White Rain at Shōno MET DP123230.jpg",r:"j",t:"東海道五拾三次「庄野 白雨」",a:"歌川広重",y:"1833〜34年頃",e:"江戸時代",s:"浮世絵（風景画）",p:"版画のため複数が現存",pt:"にわか雨（白雨）の中、坂道を急ぐ人々。斜めの線で雨と風を表した。"},
+{n:83,im:"w83",f:"A portrait of Takami Senseki by Watanabe Kazan.jpg",r:"j",t:"鷹見泉石像",a:"渡辺崋山",y:"1837年",e:"江戸時代",s:"西洋画法を取り入れた肖像画（文人画家）",p:"東京国立博物館",pt:"陰影をつけた写実的な肖像画で国宝。崋山は蛮社の獄で処罰された。"},
+{n:84,im:"w84",f:"At first glance he looks very fiarce, but he s really a nice person.jpg",r:"j",t:"みかけはこわいがとんだいい人だ",a:"歌川国芳",y:"1847〜48年頃",e:"江戸時代",s:"浮世絵（寄せ絵・戯画）",p:"版画のため複数が現存",pt:"たくさんの人が集まって一人の顔になる寄せ絵。アルチンボルドに似た発想。"},
+{n:85,im:"w85",f:"Salmon by Takahashi Yuichi (Geidai Museum).jpg",r:"j",t:"鮭",a:"高橋由一",y:"1877年頃",e:"明治時代",s:"洋画",p:"東京藝術大学",pt:"縄でつるされた塩鮭を油絵で写実的に。日本の洋画の開拓者。重要文化財。"},
+{n:86,r:"j",t:"枯木寒鴉図",a:"河鍋暁斎",y:"1881年",e:"明治時代",s:"日本画（狩野派の流れ）",p:"榮太樓總本鋪（東京）",pt:"内国勧業博覧会で賞を受けた枯れ枝の鴉。百円という高値で話題に。"},
+{n:87,r:"j",t:"悲母観音",a:"狩野芳崖",y:"1888年",e:"明治時代",s:"日本画",p:"東京藝術大学",im:"hibo",f:"Kanō_Hōgai_-_Hibo_kannon_(Avalokitesvara_as_a_Merciful_Mother).jpg",pt:"観音が水瓶から水を注ぎ幼子を見守る。芳崖の絶筆でフェノロサ・岡倉天心が支えた。"},
+{n:88,r:"j",t:"湖畔",a:"黒田清輝",y:"1897年",e:"明治時代",s:"洋画（外光派）",p:"東京国立博物館（黒田記念館）",im:"kohan",f:"Kuroda-seiki-kohan00-6-1b.jpeg",pt:"箱根・芦ノ湖のほとりで涼む妻・照子。明るい色の外光派は「紫派」とも呼ばれた。"},
+{n:89,im:"w89",f:"Taikan 1.jpg",r:"j",t:"屈原",a:"横山大観",y:"1898年",e:"明治時代",s:"日本画（日本美術院）",p:"厳島神社（広島）",pt:"国を追われた中国の詩人・屈原。岡倉天心が東京美術学校を追われたことを重ねた。"},
+{n:90,im:"w90",f:"A Gift of the Sea by Aoki Shigeru.jpg",r:"j",t:"海の幸",a:"青木繁",y:"1904年",e:"明治時代",s:"洋画（明治浪漫主義）",p:"アーティゾン美術館（東京）",pt:"大きな鮫をかついで浜を行進する漁師たち。房州（千葉）の布良で描いた。重要文化財。"},
+{n:91,im:"w91",f:"Kuroki Neko by Hishida Shunso.jpg",r:"j",t:"黒き猫",a:"菱田春草",y:"1910年",e:"明治時代",s:"日本画（日本美術院）",p:"永青文庫（東京）",pt:"柏の木に座る黒猫。輪郭線を使わない「朦朧体」を大観と試みた。"},
+{n:92,im:"w92",f:"YOROZU-Nude-1912.jpg",r:"j",t:"裸体美人",a:"萬鉄五郎",y:"1912年",e:"明治末〜大正",s:"洋画（フォーヴィスムの影響）",p:"東京国立近代美術館",pt:"東京美術学校の卒業制作。強烈な色彩でフォーヴィスムを取り入れた。"},
+{n:93,im:"w93",f:"Reiko_Smiling_by_Kishida_Ryusei_(Tokyo_National_Museum).jpg",r:"j",t:"麗子微笑",a:"岸田劉生",y:"1921年（大正10年）",e:"大正時代",s:"洋画（草土社）",p:"東京国立博物館（重要文化財）",pt:"娘・麗子を描いた連作の代表作で「劉生のモナ・リザ」。デューラーに学んだ細密描写。"},
+{n:94,im:"w94",f:"Enbu_by_Hayami_Gyoshu.jpg",r:"j",t:"炎舞",a:"速水御舟",y:"1925年",e:"大正時代",s:"日本画",p:"山種美術館（東京）",pt:"炎に集まる蛾。軽井沢で毎晩たき火をして観察した。重要文化財。"},
+{n:95,im:"w95",f:"YubinHaitatsuFu.jpg",r:"j",t:"郵便配達夫",a:"佐伯祐三",y:"1928年",e:"昭和時代",s:"洋画（フォーヴィスムの影響）",p:"大阪中之島美術館",pt:"パリで亡くなる直前の作品。パリの街角の壁やポスターも得意とした。"},
+{n:96,im:"w96",f:"Koga Harue - Sea.jpg",r:"j",t:"海",a:"古賀春江",y:"1929年",e:"昭和時代",s:"洋画（シュルレアリスムの影響）",p:"東京国立近代美術館",pt:"水着の女性、潜水艦、工場などを切り貼りのように組み合わせた。"},
+{n:97,im:"w97",f:"TakehisaYumeji-1933-Suichikukyo.png",r:"j",t:"水竹居",a:"竹久夢二",y:"1933年（昭和8年）",e:"昭和時代",s:"美人画（大正ロマン）",p:"竹久夢二美術館（東京・文京区）",pt:"亡くなる前年の作品。大きな瞳の「夢二式美人」で大正ロマンを代表する。"},
+{n:98,im:"w98",f:"Jo-no-mai by Uemura Shoen.jpg",r:"j",t:"序の舞",a:"上村松園",y:"1936年",e:"昭和時代",s:"日本画（美人画）",p:"東京藝術大学",pt:"舞の始まりの凛とした姿。女性で初めて文化勲章を受けた画家。重要文化財。"},
+{n:99,r:"j",t:"痛ましき腕",a:"岡本太郎",y:"1936年（1949年再制作）",e:"昭和時代",s:"前衛（抽象とシュルレアリスム）",p:"川崎市岡本太郎美術館",pt:"リボンをつけた頭部のない腕。パリ時代の作品。のちに『太陽の塔』を制作。"},
+{n:100,r:"j",t:"道",a:"東山魁夷",y:"1950年",e:"昭和時代",s:"日本画",p:"東京国立近代美術館",pt:"まっすぐ続く一本道だけを描いた。青森県八戸の種差海岸がモデル。"}
+];
+
+const KEY="bk4quiz_v2";
+const ERA_ORDER=["飛鳥時代","平安時代","平安〜鎌倉時代","室町時代","安土桃山時代","江戸時代","明治時代","明治末〜大正","大正時代","昭和時代"];
+const W_GROUPS=[["ルネサンス",1,14],["バロック〜ロココ",15,20],["新古典・ロマン・写実",21,33],["印象派〜世紀末",34,45],["20世紀",46,60]];
+const J_GROUPS=[["古代〜室町",61,64],["桃山〜江戸",65,84],["明治",85,91],["大正〜昭和",92,100]];
+const EMOJIS=["🎨","🖌️","🦊","🐱","🐰","🌸","⭐","🍀","🐻","🦉"];
+const byN={};W.forEach(w=>byN[w.n]=w);
+
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.profiles)return s}catch(e){}return{profiles:[],cur:null,data:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function P(){return S.data[S.cur]}
+function rec(n){const d=P();return d.w[n]||(d.w[n]={c:0,x:0,p:0})}
+function mastery(list){const t=list.reduce((a,w)=>a+Math.min(3,(P().w[w.n]||{}).p||0),0);return Math.round(t/(list.length*3)*100)}
+const WEST=W.filter(w=>w.r=="w"),JAPAN=W.filter(w=>w.r=="j");
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+let UIMG={};try{UIMG=JSON.parse(localStorage.getItem(KEY+"_img"))||{}}catch(e){}
+function hasImg(w){return !!(w.im||UIMG[w.n])}
+function imgSrc(w){return w.im?`img/${w.im}.jpg`:(UIMG[w.n]||null)}
+function imgTag(w,cls){const s=imgSrc(w);return s?`<img src="${s}" alt="" loading="lazy" class="${cls||""}">`:`<div class="noimg ${cls||""}">画像なし</div>`}
+function artist(w){return w.a||"作者不詳"}
+function color(p){return["#ddd6ca","#e8c37a","#9cc58a","#2e7d4f"][Math.min(3,p||0)]}
+const $=id=>document.getElementById(id);
+const app=$("app");
+
+/* ---------- 問題づくり（AIは使わず、データから毎回ランダムに組み立てる） ---------- */
+const QT={
+ img_title:{need:w=>hasImg(w),lv:0,make:w=>({img:w,text:"この作品の名前は？",ans:w.t,pool:x=>x.t,excl:x=>false})},
+ img_artist:{need:w=>hasImg(w)&&w.a,lv:1,make:w=>({img:w,text:"この作品を描いたのはだれ？",ans:w.a,pool:x=>x.a})},
+ title_artist:{need:w=>w.a,lv:0,make:w=>({img:w,text:"この作品の作者は？",sub:`『${w.t}』`,ans:w.a,pool:x=>x.a})},
+ artist_title:{need:w=>w.a,lv:0,make:w=>({text:`${w.a} の作品はどれ？`,ans:w.t,pool:x=>x.a==w.a?"":x.t,reveal:true})},
+ style:{need:w=>w.s,lv:1,make:w=>({img:w,text:w.r=="w"?"この作品の様式・流派は？":"この作品のジャンル・流派は？",sub:`『${w.t}』（${artist(w)}）`,ans:w.s,pool:x=>x.r==w.r?x.s:""})},
+ era:{need:w=>w.r=="j",lv:1,make:w=>({img:w,text:"この作品が描かれた時代は？",sub:`『${w.t}』（${artist(w)}）`,ans:w.e,pool:x=>x.r=="j"?x.e:""})},
+ year:{need:w=>w.y,lv:2,make:w=>({img:w,text:"この作品が描かれたのはいつごろ？",sub:`『${w.t}』（${artist(w)}）`,ans:w.y,pool:x=>x.r==w.r?x.y:""})},
+ origin:{need:w=>w.r=="w",lv:2,make:w=>({text:`${w.a} の出身は？`,sub:`代表作『${w.t}』`,ans:w.o,pool:x=>x.r=="w"&&x.a!=w.a?x.o:""})},
+ place:{need:w=>w.r=="j"&&w.p,lv:2,make:w=>({img:w,text:"この作品を所蔵しているのは？",sub:`『${w.t}』（${artist(w)}）`,ans:w.p,pool:x=>x.r=="j"?x.p:""})}
+};
+function makeQ(w){
+ const lv=P().lv??1;
+ const types=Object.entries(QT).filter(([k,t])=>t.lv<=lv&&t.need(w));
+ // 画像がある作品は画像問題を出やすく
+ const weighted=[];types.forEach(([k,t])=>{const n=(k.startsWith("img")?3:2)-(t.lv==2?1:0);for(let i=0;i<Math.max(1,n);i++)weighted.push(k)});
+ const k=weighted[Math.random()*weighted.length|0];const q=QT[k].make(w);
+ let opts=[...new Set(shuffle(W.filter(x=>x!==w)).map(q.pool).filter(v=>v&&v!==q.ans))];
+ // 同じ地域の選択肢を優先
+ const same=[...new Set(shuffle(W.filter(x=>x!==w&&x.r==w.r)).map(q.pool).filter(v=>v&&v!==q.ans))];
+ opts=[...new Set(same.concat(opts))].slice(0,3);
+ q.choices=shuffle([q.ans,...opts]);q.n=w.n;q.type=k;
+ if(q.reveal)q.img=null;
+ return q;
+}
+function pickWorks(mode,count){
+ const d=P();let pool=W;
+ if(mode=="w")pool=WEST;else if(mode=="j")pool=JAPAN;
+ else if(mode=="chk")pool=W.filter(w=>d.chk[w.n]);
+ else if(mode=="miss")pool=W.filter(w=>(d.w[w.n]||{}).x>0&&(d.w[w.n]||{}).p<3);
+ else if(mode=="new")pool=W.filter(w=>((d.w[w.n]||{}).p||0)<3);
+ if(!pool.length)return[];
+ const now=Date.now();
+ const wt=w=>{const r=d.w[w.n]||{p:0};let v=1+(3-Math.min(3,r.p||0))*2;if(d.chk[w.n])v+=3;if(r.lm&&now-r.lm<3*864e5)v+=3;if(!r.c&&!r.x)v+=2;return v};
+ const picked=[];let cand=pool.slice();
+ while(picked.length<count&&cand.length){const tot=cand.reduce((a,w)=>a+wt(w),0);let r=Math.random()*tot;let i=0;for(;i<cand.length;i++){r-=wt(cand[i]);if(r<=0)break}picked.push(cand.splice(Math.min(i,cand.length-1),1)[0])}
+ // 候補が10件に満たないときは繰り返して10問にする
+ while(picked.length<count&&pool.length)picked.push(pool[Math.random()*pool.length|0]);
+ return picked;
+}
+
+/* ---------- 画面 ---------- */
+let G=null;
+function render(){if(!S.cur||!S.data[S.cur])return renderProfiles();renderHome()}
+function topbar(){const p=S.profiles.find(x=>x.id==S.cur);return `<header><h1>美術検定4級 100作品クイズ</h1><button class="btn-ghost who" onclick="renderProfiles()"><span>${p.emoji}</span><b>${esc(p.name)}</b><span class="muted">きりかえ</span></button></header>`}
+function renderProfiles(){
+ app.innerHTML=`<header><h1>美術検定4級 100作品クイズ</h1></header>
+ <div class="card"><h2 style="margin-top:0">だれが解く？</h2><p class="muted">成績は人ごとに別々に記録されます。</p>
+ <div class="profiles">${S.profiles.map(p=>`<button onclick="pick('${p.id}')"><span class="em">${p.emoji}</span><span>${esc(p.name)}</span><span class="sp"></span><span class="muted">西洋 ${mastFor(p.id,WEST)}%・日本 ${mastFor(p.id,JAPAN)}%</span></button>`).join("")}</div>
+ <h2>新しく追加</h2><input type="text" id="pn" placeholder="名前（例：パパ、〇〇ちゃん）" maxlength="12">
+ <div class="emo" id="pe">${EMOJIS.map((e,i)=>`<button class="${i==0?"on":""}" onclick="selEmo(this)">${e}</button>`).join("")}</div>
+ <button class="btn-main" onclick="addProfile()">追加する</button></div>
+ ${S.profiles.length?`<p class="muted center"><button class="btn-ghost" onclick="manageProfiles()">名前の変更・削除</button></p>`:""}`;
+}
+function mastFor(id,list){const d=S.data[id];if(!d)return 0;const t=list.reduce((a,w)=>a+Math.min(3,(d.w[w.n]||{}).p||0),0);return Math.round(t/(list.length*3)*100)}
+function selEmo(b){document.querySelectorAll("#pe button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+function addProfile(){const name=$("pn").value.trim();if(!name){$("pn").focus();return}const emoji=document.querySelector("#pe .on").textContent;const id="p"+Date.now().toString(36);S.profiles.push({id,name,emoji});S.data[id]={w:{},chk:{},hist:[],lv:1};S.cur=id;save();render()}
+function pick(id){S.cur=id;save();render()}
+function manageProfiles(){
+ app.innerHTML=`<header><h1>名前の変更・削除</h1><button onclick="renderProfiles()">もどる</button></header>
+ <div class="card">${S.profiles.map(p=>`<div class="row" style="margin:8px 0"><span style="font-size:24px">${p.emoji}</span><input type="text" value="${esc(p.name)}" onchange="renameP('${p.id}',this.value)" style="flex:1"><button onclick="delP('${p.id}')">削除</button></div>`).join("")}</div>
+ <div class="card"><b>成績のバックアップ</b><p class="muted">成績はこの端末のブラウザに保存されています。機種変更のときなどは、書き出したファイルを新しい端末で読み込んでください。</p>
+ <div class="row"><button onclick="exportData()">書き出す</button><label class="star" style="cursor:pointer;padding:10px 14px;border-radius:12px">読み込む<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label></div></div>`;
+}
+function exportData(){const blob=new Blob([JSON.stringify({_readme:"美術検定4級クイズの成績。profiles=人, data[人].w[作品No]={c:正解数,x:まちがい数,p:理解度0-3}, chk=苦手チェック, hist=10問チャレンジの記録",...S},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bijutsu4_seiseki_"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()}
+function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.profiles||!d.data)throw 0;d.profiles.forEach(p=>{if(!S.profiles.find(x=>x.id==p.id))S.profiles.push(p);S.data[p.id]=d.data[p.id]});save();alertBox("読み込みました（同じ人の成績はファイルの内容で置きかえました）");manageProfiles()}).catch(()=>alertBox("このファイルは読み込めませんでした"))}
+function renameP(id,v){const p=S.profiles.find(x=>x.id==id);if(v.trim())p.name=v.trim();save()}
+function delP(id){const p=S.profiles.find(x=>x.id==id);if(!confirmBox(`${p.name} の成績をすべて消しますか？（元に戻せません）`,()=>{S.profiles=S.profiles.filter(x=>x.id!=id);delete S.data[id];if(S.cur==id)S.cur=null;save();manageProfiles()}))return}
+function confirmBox(msg,yes){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><p>${esc(msg)}</p><div class="row"><span class="sp"></span><button id="cn">やめる</button><button class="btn-main" id="cy">消す</button></div></div>`;document.body.appendChild(m);m.querySelector("#cn").onclick=()=>m.remove();m.querySelector("#cy").onclick=()=>{m.remove();yes()};return true}
+
+function renderHome(){
+ const d=P();const mw=mastery(WEST),mj=mastery(JAPAN);
+ const nChk=W.filter(w=>d.chk[w.n]).length,nMiss=W.filter(w=>(d.w[w.n]||{}).x>0&&(d.w[w.n]||{}).p<3).length;
+ const done=W.filter(w=>((d.w[w.n]||{}).p||0)>=3).length;
+ const last=d.hist.slice(-1)[0];
+ app.innerHTML=topbar()+`
+ <div class="card">
+  <div class="prog-row"><div class="lbl"><span><span class="tag w">西洋</span>西洋美術の理解度</span><b>${mw}%</b></div><div class="bar"><i style="width:${mw}%;background:var(--w)"></i></div></div>
+  <div class="prog-row"><div class="lbl"><span><span class="tag j">日本</span>日本美術の理解度</span><b>${mj}%</b></div><div class="bar"><i style="width:${mj}%;background:var(--j)"></i></div></div>
+  <p class="muted" style="margin:6px 0 0">1つの作品を3回正解すると、その作品は100%（マスター）。まちがえると少し下がります。マスター ${done}/100作品${last?`・前回 ${last.s}/10問正解`:""}</p>
+ </div>
+ <h2>10問チャレンジ</h2>
+ <div class="grid2 modes">
+  <button class="btn-main" onclick="start('all')">ぜんぶから<small style="color:#f3dcd5">西洋＋日本 ランダム</small></button>
+  <button onclick="start('new')">まだマスターしていない作品<small>100%になっていない作品だけ</small></button>
+  <button onclick="start('w')"><span class="tag w">西洋</span>西洋美術だけ<small>No.1〜60</small></button>
+  <button onclick="start('j')"><span class="tag j">日本</span>日本美術だけ<small>No.61〜100</small></button>
+  <button onclick="start('chk')" ${nChk?"":"disabled style='opacity:.5'"}>⭐ 苦手チェックした作品<small>${nChk}作品</small></button>
+  <button onclick="start('miss')" ${nMiss?"":"disabled style='opacity:.5'"}>✗ まちがえた作品<small>${nMiss}作品（マスター前のもの）</small></button>
+ </div>
+ <h2>むずかしさ</h2>
+ <div class="seg">${["かんたん","ふつう","むずかしい"].map((t,i)=>`<button class="${(d.lv??1)==i?"on":""}" onclick="setLv(${i})">${t}</button>`).join("")}</div>
+ <p class="muted">かんたん：作品名と作者だけ／ふつう：様式・流派や時代も／むずかしい：制作年・出身地・所蔵先も</p>
+ <h2>ふりかえり</h2>
+ <div class="grid2 modes">
+  <button onclick="renderMiss()">✗ まちがえた問題の一覧<small>何をまちがえたか確認</small></button>
+  <button onclick="renderChk()">⭐ 苦手チェックの一覧<small>${nChk}作品</small></button>
+  <button onclick="renderStats()">📊 くわしい成績<small>時代ごとの理解度・これまでの記録</small></button>
+  <button onclick="renderZukan()">🖼 作品図鑑<small>100作品を見て覚える</small></button>
+ </div>
+ <div class="credit">画像は Wikimedia Commons のパブリックドメイン作品（雪舟などColBase提供分を含む）です。著作権が切れていない作品（ピカソ、ダリ、岡本太郎、東山魁夷など）は画像を載せていません。図鑑でその作品を開くと、画像を検索したり、自分で保存した画像を追加したりできます（追加した画像はこのブラウザの中だけで使われます）。群仙図屏風の画像は文化遺産オンラインより。問題は練習用に自動で組み立てたもので、美術検定の公式問題ではありません。</div>`;
+}
+function setLv(i){P().lv=i;save();renderHome()}
+
+function start(mode){
+ const works=pickWorks(mode,10);if(!works.length)return;
+ G={mode,qs:works.map(makeQ),i:0,res:[]};renderQ();
+}
+function renderQ(){
+ const q=G.qs[G.i];const w=byN[q.n];const d=P();
+ app.innerHTML=`<div class="qhead"><button class="btn-ghost" onclick="quit()">✕ やめる</button><div class="dots">${G.qs.map((x,i)=>`<i class="${G.res[i]===true?"ok":G.res[i]===false?"ng":""} ${i==G.i?"cur":""}"></i>`).join("")}</div><span>${G.i+1}/10</span></div>
+ <div class="card">
+  ${q.img&&imgSrc(w)?`<img class="qimg" src="${imgSrc(w)}" alt="">`:""}
+  <div class="qtext">${esc(q.text)}</div>${q.sub?`<div class="qsub">${esc(q.sub)}</div>`:""}
+ </div>
+ <div class="choices">${q.choices.map((c,i)=>`<button onclick="answer(${i})" id="c${i}">${esc(c)}</button>`).join("")}</div>
+ <div id="fb"></div>`;
+ window.scrollTo(0,0);
+}
+function answer(i){
+ const q=G.qs[G.i];const w=byN[q.n];const ok=q.choices[i]===q.ans;const r=rec(q.n);const d=P();
+ G.res[G.i]=ok;q.chosen=q.choices[i];
+ if(ok){r.c++;r.p=Math.min(3,(r.p||0)+1)}else{r.x++;r.p=Math.max(0,(r.p||0)-1);r.lm=Date.now();r.lq=q.text+(q.sub?" "+q.sub:"");r.la=q.chosen;r.lc=q.ans}
+ save();
+ q.choices.forEach((c,j)=>{const b=$("c"+j);b.disabled=true;if(c===q.ans)b.classList.add("ok");else if(j===i)b.classList.add("ng")});
+ $("fb").innerHTML=`<div class="fb ${ok?"ok":"ng"}"><div class="t">${ok?"⭕ 正解！":"❌ ざんねん"}　<span style="font-weight:400;font-size:14px">正解：${esc(q.ans)}</span></div>
+ ${workInfo(w)}${w.im?"":`<p class="muted" style="font-size:12px;margin:6px 0 0">画像なしの作品です。<a href="#" onclick="showWork(${w.n});return false">ここ</a>から画像を検索したり、自分で追加したりできます。</p>`}
+ <div class="row" style="margin-top:10px"><button class="star ${d.chk[w.n]?"on":""}" onclick="toggleChk(${w.n},this)">${d.chk[w.n]?"⭐ 苦手チェック中":"☆ 苦手チェック"}</button><span class="muted">理解度 ${Math.round(Math.min(3,r.p)/3*100)}%</span><span class="sp"></span>
+ <button class="btn-main" onclick="next()">${G.i<9?"次へ →":"結果を見る"}</button></div></div>`;
+ $("fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function workInfo(w,withImg){
+ return `${withImg?`<div style="margin-bottom:8px">${imgSrc(w)?`<img class="qimg" src="${imgSrc(w)}" alt="">`:""}</div>`:""}
+ <div style="font-weight:700;margin-bottom:4px"><span class="tag ${w.r}">${w.r=="w"?"西洋":"日本"} ${w.n}</span>『${esc(w.t)}』</div>
+ <dl class="info"><dt>作者</dt><dd>${esc(artist(w))}</dd><dt>制作年</dt><dd>${esc(w.y)}</dd>
+ ${w.r=="w"?`<dt>作者の出身</dt><dd>${esc(w.o)}</dd><dt>様式・流派</dt><dd>${esc(w.s)}</dd>`:`<dt>時代</dt><dd>${esc(w.e)}</dd><dt>ジャンル</dt><dd>${esc(w.s)}</dd><dt>所蔵</dt><dd>${esc(w.p)}</dd>`}
+ <dt>ポイント</dt><dd>${esc(w.pt)}</dd></dl>`;
+}
+function toggleChk(n,b){const d=P();if(d.chk[n])delete d.chk[n];else d.chk[n]=1;save();if(b){b.classList.toggle("on",!!d.chk[n]);b.textContent=d.chk[n]?"⭐ 苦手チェック中":"☆ 苦手チェック"}}
+function next(){if(G.i<9){G.i++;renderQ()}else finish()}
+function quit(){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><p>途中でやめますか？ ここまでの答えは理解度に記録されています。</p><div class="row"><span class="sp"></span><button id="cn">続ける</button><button class="btn-main" id="cy">やめる</button></div></div>`;document.body.appendChild(m);m.querySelector("#cn").onclick=()=>m.remove();m.querySelector("#cy").onclick=()=>{m.remove();G=null;renderHome()}}
+function finish(){
+ const d=P();const s=G.res.filter(x=>x).length;
+ d.hist.push({t:Date.now(),s,m:G.mode,w:mastery(WEST),j:mastery(JAPAN)});if(d.hist.length>300)d.hist.shift();save();
+ const msg=s==10?"パーフェクト！🎉":s>=8?"すばらしい！":s>=5?"いい調子！":"くりかえせば必ず覚えられます";
+ app.innerHTML=topbar()+`<div class="card center"><div class="muted">10問中</div><div class="big">${s}<span style="font-size:22px">問正解</span></div><div>${msg}</div>
+ <div class="prog-row" style="text-align:left;margin-top:14px"><div class="lbl"><span>西洋美術の理解度</span><b>${mastery(WEST)}%</b></div><div class="bar"><i style="width:${mastery(WEST)}%;background:var(--w)"></i></div></div>
+ <div class="prog-row" style="text-align:left"><div class="lbl"><span>日本美術の理解度</span><b>${mastery(JAPAN)}%</b></div><div class="bar"><i style="width:${mastery(JAPAN)}%;background:var(--j)"></i></div></div></div>
+ <h2>今回の問題</h2><div class="card list">${G.qs.map((q,i)=>{const w=byN[q.n];return `<div class="it">${imgTag(w)}<div class="tx"><b>${G.res[i]?"⭕":"❌"} 『${esc(w.t)}』</b>${esc(q.text)}${q.sub&&q.type!="artist_title"?"":""}<br><span class="muted">正解：${esc(q.ans)}${G.res[i]?"":`／あなたの答え：${esc(q.chosen)}`}</span></div><button class="star ${d.chk[w.n]?"on":""}" onclick="toggleChk(${w.n},this)">${d.chk[w.n]?"⭐":"☆"}</button></div>`}).join("")}</div>
+ <p class="muted">☆を押すと苦手チェックに入ります。</p>
+ <div class="row"><button class="btn-main" onclick="start('${G.mode}')">もう一度（同じモード）</button><button onclick="renderHome()">ホームへ</button></div>`;
+ window.scrollTo(0,0);
+}
+
+function listItem(w,extra){const d=P();const r=d.w[w.n]||{};return `<div class="it" onclick="showWork(${w.n})" style="cursor:pointer">${imgTag(w)}<div class="tx"><b><span class="tag ${w.r}">${w.n}</span>『${esc(w.t)}』</b>${esc(artist(w))}${extra?`<br><span class="muted">${extra}</span>`:""}</div><div style="text-align:right;font-size:12px"><div style="width:44px" class="bar lv"><i style="width:${Math.round(Math.min(3,r.p||0)/3*100)}%;background:${color(r.p)}"></i></div>${Math.round(Math.min(3,r.p||0)/3*100)}%</div></div>`}
+function renderMiss(){
+ const d=P();const ws=W.filter(w=>(d.w[w.n]||{}).x>0).sort((a,b)=>(d.w[b.n].lm||0)-(d.w[a.n].lm||0));
+ app.innerHTML=topbar()+`<div class="row"><h2 style="margin:0">✗ まちがえた問題</h2><span class="sp"></span><button onclick="renderHome()">ホームへ</button></div>
+ <p class="muted">新しくまちがえた順。いちばん最近のまちがいを表示しています。</p>
+ ${ws.length?`<div class="card list">${ws.map(w=>{const r=d.w[w.n];return listItem(w,`${esc(r.lq||"")}<br>あなたの答え：${esc(r.la||"")} → 正解：${esc(r.lc||"")}<br>まちがい ${r.x}回・正解 ${r.c}回・${fmt(r.lm)}`)}).join("")}</div>
+ <button class="btn-main" onclick="start('miss')">まちがえた作品で10問</button>`:`<div class="card">まだまちがえた問題はありません。</div>`}`;
+}
+function renderChk(){
+ const d=P();const ws=W.filter(w=>d.chk[w.n]);
+ app.innerHTML=topbar()+`<div class="row"><h2 style="margin:0">⭐ 苦手チェック</h2><span class="sp"></span><button onclick="renderHome()">ホームへ</button></div>
+ <p class="muted">作品をタップすると詳しい情報とチェックの付け外しができます。</p>
+ ${ws.length?`<div class="card list">${ws.map(w=>listItem(w)).join("")}</div><button class="btn-main" onclick="start('chk')">苦手チェックの作品で10問</button>`:`<div class="card">まだチェックした作品はありません。答えたあとの「☆ 苦手チェック」や、図鑑から付けられます。</div>`}`;
+}
+function fmt(t){if(!t)return"";const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`}
+function groupRows(groups){return groups.map(([name,a,b])=>{const l=W.filter(w=>w.n>=a&&w.n<=b);const m=mastery(l);return `<div class="era"><span>${name}</span><div class="bar"><i style="width:${m}%;background:${color(m>=100?3:m>=50?2:m>0?1:0)}"></i></div><b>${m}%</b></div>`}).join("")}
+function renderStats(){
+ const d=P();const h=d.hist.slice(-20);
+ const tot=W.reduce((a,w)=>{const r=d.w[w.n]||{};a.c+=r.c||0;a.x+=r.x||0;return a},{c:0,x:0});
+ app.innerHTML=topbar()+`<div class="row"><h2 style="margin:0">📊 くわしい成績</h2><span class="sp"></span><button onclick="renderHome()">ホームへ</button></div>
+ <div class="card"><b><span class="tag w">西洋</span>西洋美術 ${mastery(WEST)}%</b>${groupRows(W_GROUPS)}</div>
+ <div class="card"><b><span class="tag j">日本</span>日本美術 ${mastery(JAPAN)}%</b>${groupRows(J_GROUPS)}</div>
+ <div class="card"><b>これまで</b><p style="margin:4px 0">チャレンジ ${d.hist.length}回・答えた問題 ${tot.c+tot.x}問・正解率 ${tot.c+tot.x?Math.round(tot.c/(tot.c+tot.x)*100):0}%</p>
+ ${h.length?`<svg viewBox="0 0 300 110" style="width:100%;height:auto">${[0,5,10].map(v=>`<line x1="20" x2="295" y1="${100-v*9}" y2="${100-v*9}" stroke="#e4ded4"/><text x="0" y="${104-v*9}" font-size="9" fill="#6f675e">${v}</text>`).join("")}
+ <polyline fill="none" stroke="#8a3b2e" stroke-width="2" points="${h.map((x,i)=>`${20+i*(275/Math.max(1,h.length-1))},${100-x.s*9}`).join(" ")}"/>${h.map((x,i)=>`<circle cx="${20+i*(275/Math.max(1,h.length-1))}" cy="${100-x.s*9}" r="3" fill="#8a3b2e"/>`).join("")}</svg><p class="muted">直近${h.length}回の正解数（10問中）</p>`:""}</div>
+ <div class="card"><b>作品ごとの理解度</b><p class="muted">灰色＝まだ　黄＝1回　緑＝2回　濃い緑＝マスター</p><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px">${W.map(w=>`<div onclick="showWork(${w.n})" title="${esc(w.t)}" style="cursor:pointer;aspect-ratio:1;border-radius:4px;background:${color((d.w[w.n]||{}).p)};font-size:9px;display:flex;align-items:center;justify-content:center;color:${((d.w[w.n]||{}).p||0)>=3?"#fff":"#555"}">${w.n}</div>`).join("")}</div></div>`;
+}
+let zkF="all";
+function renderZukan(){
+ const d=P();const ws=W.filter(w=>zkF=="all"||w.r==zkF||(zkF=="chk"&&d.chk[w.n]));
+ app.innerHTML=topbar()+`<div class="row"><h2 style="margin:0">🖼 作品図鑑</h2><span class="sp"></span><button onclick="renderHome()">ホームへ</button></div>
+ <div class="seg" style="margin:10px 0">${[["all","ぜんぶ"],["w","西洋"],["j","日本"],["chk","⭐苦手"]].map(([k,t])=>`<button class="${zkF==k?"on":""}" onclick="zkF='${k}';renderZukan()">${t}</button>`).join("")}</div>
+ <div class="zk">${ws.map(w=>{const r=d.w[w.n]||{};return `<button onclick="showWork(${w.n})">${imgTag(w)}<span class="m">${w.n}</span>${d.chk[w.n]?'<span class="s">⭐</span>':""}<div class="lv" style="background:${color(r.p)}"></div><div class="cap">${esc(w.t)}</div></button>`}).join("")}</div>`;
+}
+function showWork(n){
+ const w=byN[n];const d=P();const r=d.w[n]||{};
+ const m=document.createElement("div");m.className="modal";m.onclick=e=>{if(e.target===m)m.remove()};
+ m.innerHTML=`<div class="card">${workInfo(w,true)}<p class="muted">理解度 ${Math.round(Math.min(3,r.p||0)/3*100)}%・正解 ${r.c||0}回・まちがい ${r.x||0}回</p>
+ <div class="row"><button class="star ${d.chk[n]?"on":""}" id="stb">${d.chk[n]?"⭐ 苦手チェック中":"☆ 苦手チェック"}</button><span class="sp"></span><button id="cl">とじる</button></div>
+ ${w.im?"":`<div class="row" style="margin-top:10px"><a class="star" style="text-decoration:none;color:inherit" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(w.t+" "+(w.a||""))}" target="_blank" rel="noopener">🔍 画像を検索</a><label class="star" style="cursor:pointer">🖼 自分で画像を追加<input type="file" accept="image/*" style="display:none" onchange="addUserImg(${n},this)"></label>${UIMG[n]?`<button class="star" onclick="delUserImg(${n})">画像を外す</button>`:""}</div><p class="muted" style="font-size:12px">著作権の関係でアプリには載せていない作品です。自分で保存した画像を追加すると、このブラウザの中だけで使われます。</p>`}
+ ${w.f?`<p class="credit" style="margin-top:10px">画像：<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(w.f)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:""}</div>`;
+ document.body.appendChild(m);
+ m.querySelector("#cl").onclick=()=>{m.remove();refreshList()};
+ m.querySelector("#stb").onclick=e=>toggleChk(n,e.target);
+}
+function addUserImg(n,inp){const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);UIMG[n]=c.toDataURL("image/jpeg",.8);try{localStorage.setItem(KEY+"_img",JSON.stringify(UIMG))}catch(e){alertBox("保存できませんでした（容量オーバーの可能性があります）");delete UIMG[n];return}document.querySelectorAll(".modal").forEach(m=>m.remove());showWork(n)};im.src=URL.createObjectURL(f)}
+function delUserImg(n){delete UIMG[n];localStorage.setItem(KEY+"_img",JSON.stringify(UIMG));document.querySelectorAll(".modal").forEach(m=>m.remove());showWork(n)}
+function alertBox(msg){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card"><p>${esc(msg)}</p><div class="row"><span class="sp"></span><button>OK</button></div></div>`;document.body.appendChild(m);m.querySelector("button").onclick=()=>m.remove()}
+function refreshList(){const h=app.querySelector("h2");if(!h)return;const t=h.textContent;if(t.includes("苦手チェック"))renderChk();else if(t.includes("図鑑"))renderZukan();else if(t.includes("成績"))renderStats()}
+render();
+</script>
+</body>
+</html>
