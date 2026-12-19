@@ -183,7 +183,6 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
       <label class="f">モデル<input id="sModel" autocomplete="off" placeholder="gemini-flash-latest"></label>
     </fieldset>
     <fieldset><legend>カレンダーに出すもの</legend>
-      <label class="c"><input type="checkbox" id="sTimes"> ほかの人の時間も出す</label>
       <label class="c"><input type="checkbox" id="sWeekAll"> 週の最初の営業日は 丼・麺 も出す</label>
     </fieldset>
     <fieldset><legend>メンバー</legend>
@@ -311,6 +310,16 @@ function isClosed(mn,y,m,d){
   const w=new Date(y,m-1,d).getDay();return w===0||w===6; // メニューが無い土日はお休み扱い
 }
 
+/* ほかの人の並び: 時間は出さず、早い順に左から。同じ時間の人は「・」でつなぎ、時間がちがえば「、」で区切る。担当（レジ・洗 など）は付ける */
+function staffGroups(info){
+  const all=info.others.map(p=>({p,me:false}));
+  if(info.mine){const mb=member(info.mine.name)||{};all.push({p:{...info.mine,abbr:mb.abbr||info.mine.name.slice(0,1)},me:true});}
+  all.sort((a,b)=>timeMinutes(a.p.time)-timeMinutes(b.p.time));
+  const groups=[];let lastT=null;
+  all.forEach(({p,me})=>{const t=timeMinutes(p.time);const item={text:p.abbr+shortRole(p.role),me};
+    if(groups.length&&t===lastT)groups[groups.length-1].push(item);else groups.push([item]);lastT=t;});
+  return groups;
+}
 /* ===== 描画 ===== */
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function render(){
@@ -350,14 +359,9 @@ function render(){
     if(ppl.length||info.mine){
       hasAny=true;
       const st=el('div','staff');
-      const parts=[];
-      const all=ppl.map(p=>({p,me:false}));
-      if(info.mine)all.push({p:info.mine,me:true});
-      all.sort((a,b)=>timeMinutes(a.p.time)-timeMinutes(b.p.time));
-      all.forEach(({p,me},i)=>{
+      staffGroups(info).forEach((grp,i)=>{
         if(i)st.appendChild(document.createTextNode('、'));
-        if(me){st.appendChild(el('b','',shortTime(p.time)+shortRole(p.role)));}
-        else st.appendChild(document.createTextNode(p.abbr+(db.settings.showTimes?shortTime(p.time):'')+shortRole(p.role)));
+        grp.forEach((x,j)=>{if(j)st.appendChild(document.createTextNode('・'));st.appendChild(x.me?el('b','',x.text):document.createTextNode(x.text));});
       });
       cell.appendChild(st);
     }
@@ -419,7 +423,7 @@ function memberRow(mb){
 function openSettings(){
   const s=db.settings;
   $('sMe').value=s.me||'';$('sKey').value=s.key||'';$('sModel').value=s.model||'';
-  $('sTimes').checked=!!s.showTimes;$('sWeekAll').checked=!!s.weekFull;
+  $('sWeekAll').checked=!!s.weekFull;
   const tb=$('sMembers');tb.textContent='';s.members.forEach(mb=>tb.appendChild(memberRow(mb)));
   $('shareOut').hidden=true;$('copyOut').hidden=true;$('pasteIn').value='';
   $('geminiBox').hidden=IN_CLAUDE&&!!claudeSample;$('shareKeyRow').hidden=IN_CLAUDE&&!!claudeSample;
@@ -429,7 +433,7 @@ function openSettings(){
 function readSettingsForm(){
   const s=db.settings;
   s.me=$('sMe').value.trim();s.key=$('sKey').value.trim();s.model=$('sModel').value.trim()||'gemini-flash-latest';
-  s.showTimes=$('sTimes').checked;s.weekFull=$('sWeekAll').checked;
+  s.weekFull=$('sWeekAll').checked;
   s.members=[...$('sMembers').querySelectorAll('tr')].map(tr=>{const i=tr.querySelectorAll('input');return {name:i[0].value.trim(),abbr:i[1].value.trim(),mode:tr.querySelector('select').value,markText:i[2].value.trim()};}).filter(x=>x.name);
 }
 $('openSettings').addEventListener('click',openSettings);
@@ -676,9 +680,7 @@ function drawCalendar(){
       if(info.menu.daily)add(info.menu.daily,19,'#1f2421',false,full?'日替':'','#2f7d4f');
       if(full){if(info.menu.don)add(info.menu.don,19,'#1f2421',false,'丼','#c2410c');if(info.menu.men)add(info.menu.men,19,'#1f2421',false,'麺','#2563eb');}
     }
-    const all=info.others.map(p=>({p,me:false}));if(info.mine)all.push({p:info.mine,me:true});
-    all.sort((a,b)=>timeMinutes(a.p.time)-timeMinutes(b.p.time));
-    const staff=all.map(({p,me})=>me?shortTime(p.time)+shortRole(p.role):p.abbr+(db.settings.showTimes?shortTime(p.time):'')+shortRole(p.role)).join('、');
+    const staff=staffGroups(info).map(g=>g.map(x=>x.text).join('・')).join('、');
     const sl=[];if(staff){meas.font='15px '+font;wrapText(meas,staff,w).forEach(l=>sl.push(l));}
     const h=34+lines.reduce((a,l)=>a+l.size+5,0)+(sl.length?10+sl.length*20:0)+8;
     cells.push({d,col,row,info,closed,lines,sl,h,w:new Date(y,m-1,d).getDay()});
