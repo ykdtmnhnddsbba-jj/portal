@@ -822,7 +822,7 @@ async function initClaude(){
         const base='data/users/'+id+'/';
         const snap=await d.collection('data/users/'+id).get();
         if(!snap.metadata||!snap.metadata.fromCache||snap.docs.length){
-          snap.docs.forEach(doc=>{const v=doc.data();const nm=doc.id||'';
+          snap.docs.forEach(doc=>{const v=JSON.parse(JSON.stringify(doc.data())); /* 読んだデータは凍結されているので、書き換えられるようにコピーする */const nm=doc.id||'';
             if(nm==='settings'){const key=db.settings.key;db.settings=Object.assign({},DEFAULT_SETTINGS,v);if(!db.settings.key)db.settings.key=key;}
             else if(nm.startsWith('m')&&!db.months[nm.slice(1)])db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
             else if(nm.startsWith('m'))db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
