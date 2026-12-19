@@ -11,6 +11,9 @@
 - 一覧で見たいときは「リスト表示」。印刷は A4 横
 
 ## 写真の読み取り
+- claude.ai のアーティファクト版（たろうの「食堂メモ手帖」）で開くと、Claude（sample 機能、画像あり）で読み取る。シフト表は左右、メニュー表は上下に2分割して送る（Claude は1枚を約1.2メガピクセルに縮めるため）。保存は Pro 以上なら Claude の db（`data/users/<id>/settings`・`m<YYYY-MM>`）、無料版はブラウザ保存が使えればそれ、だめなら書き出し／貼り付け
+- アーティファクト版はこのファイルの `const PRESET=null;` に初期設定（名前・メンバー）を入れて作る。公開リポジトリには入れない
+- GitHub Pages で開いたときは、下の Gemini を使う
 - Google の Gemini API をブラウザから直接呼ぶ。APIキーは無料（https://aistudio.google.com/apikey ）で、設定画面に入れる。キーは端末の localStorage にだけ保存
 - モデルの初期値は `gemini-flash-latest`。404 のときは、使える flash のモデルを自動で探す
 - 読み取った内容は、反映する前に一覧で確認できる。自信がないマスは「要確認」

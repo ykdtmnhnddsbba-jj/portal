@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2f7d4f">
 <title>食堂メモ手帖</title>
+<meta name="claude:search" content="食堂のアルバイトのシフト表とメニュー表の写真を読み取って、1か月分のメモカレンダーを作るページ。自分の出勤日が緑の枠で目立ち、日替わり定食や丼・麺のメニューと、ほかのメンバーの時間と担当が日ごとに並ぶ。月曜はじまりで、リスト表示もある。">
 <style>
 :root{
   --bg:#f5f4ef; --surface:#fff; --text:#1f2421; --muted:#5f6862; --line:#d9dcd6; --soft:#eef1ec;
@@ -176,7 +177,7 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
   <header><span>設定</span><button class="x" value="cancel" aria-label="閉じる">✕</button></header>
   <div class="body">
     <label class="f">自分の名前（シフト表の行の名前）<input id="sMe" autocomplete="off" placeholder="例: 山田"></label>
-    <fieldset><legend>写真の読み取り（Gemini）</legend>
+    <fieldset id="geminiBox"><legend>写真の読み取り（Gemini）</legend>
       <label class="f">Gemini APIキー<input id="sKey" type="password" autocomplete="off" placeholder="AIza..."></label>
       <p class="note">無料で作れます: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio の APIキーのページ</a>で「APIキーを作成」。キーはこの端末にだけ保存されます。無料枠では、送った写真が Google のサービス改善に使われることがあります。</p>
       <label class="f">モデル<input id="sModel" autocomplete="off" placeholder="gemini-flash-latest"></label>
@@ -191,13 +192,17 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
       <button type="button" class="btn small" id="addMember">＋ メンバーを足す</button>
     </fieldset>
     <fieldset><legend>バックアップ・ほかの端末へ</legend>
+      <p class="note" id="saveWhere"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn small" id="exportBtn">保存データを書き出す</button>
-        <label class="btn small" style="display:inline-flex;align-items:center">読み込む<input type="file" accept="application/json,.json" id="importFile" hidden></label>
-        <button type="button" class="btn small" id="shareSetup">設定の共有リンクを作る</button>
+        <label class="btn small" style="display:inline-flex;align-items:center">ファイルから読み込む<input type="file" accept="application/json,.json,text/plain" id="importFile" hidden></label>
+        <button type="button" class="btn small" id="shareSetup">設定コードを作る</button>
       </div>
-      <p class="note">共有リンクには、名前・メンバー・表示の設定が入ります（APIキーは入れるか選べます）。開いた端末に設定がそのまま入ります。</p>
+      <label class="c" id="shareKeyRow"><input type="checkbox" id="shareKey"> 設定コードに APIキーも入れる</label>
       <textarea id="shareOut" rows="3" readonly hidden style="width:100%;font-size:12px"></textarea>
+      <button type="button" class="btn small" id="copyOut" hidden>コピー</button>
+      <label class="f">設定コードやバックアップを貼り付けて読み込む<textarea id="pasteIn" rows="2" style="font-size:12px" placeholder="ここに貼り付け"></textarea></label>
+      <button type="button" class="btn small" id="pasteApply">貼り付けた内容を読み込む</button>
     </fieldset>
   </div>
   <footer>
@@ -214,11 +219,33 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
 const KEY='shokudo.v1';
 const DEFAULT_SETTINGS={me:'',key:'',model:'gemini-flash-latest',showTimes:true,weekFull:true,members:[],view:''};
 function load(){
-  try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.months)return {settings:Object.assign({},DEFAULT_SETTINGS,v.settings||{}),months:v.months};}catch(e){}
+  try{const v=JSON.parse(lsGet(KEY));if(v&&v.months)return {settings:Object.assign({},DEFAULT_SETTINGS,v.settings||{}),months:v.months};}catch(e){}
   return {settings:Object.assign({},DEFAULT_SETTINGS),months:{}};
 }
+// localStorage はアーティファクトの中では使えないことがあるので、使えるか確かめてから使う
+let LS=null;try{localStorage.setItem('_shokudo_t','1');localStorage.removeItem('_shokudo_t');LS=localStorage;}catch(e){}
+function lsGet(k){try{return LS?LS.getItem(k):null;}catch(e){return null;}}
+function lsSet(k,v){try{if(LS)LS.setItem(k,v);}catch(e){}}
+/* アーティファクト版の初期設定（GitHub 版では null。claude.ai に置くときだけ中身を入れる） */
+const PRESET=null;
 let db=load();
-function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,PRESET);
+/* claude.ai のアーティファクトで開いたときだけ使う: sample（Claude で読み取り）、db（Pro 以上で端末をまたいで保存） */
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+let claudeSample=null,cloud=null,cloudBase='',cloudSent={};
+function save(){lsSet(KEY,JSON.stringify(db));saveCloud();}
+let cloudTimer=0;
+function saveCloud(){
+  if(!cloud)return;clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(async()=>{
+    const docs={settings:{...db.settings,key:''}};
+    Object.entries(db.months).forEach(([k,v])=>docs['m'+k]=v);
+    for(const [name,val] of Object.entries(docs)){
+      const j=JSON.stringify(val);if(cloudSent[name]===j)continue;
+      try{await cloud.doc(cloudBase+name).set(JSON.parse(j));cloudSent[name]=j;}catch(e){console.warn('保存できませんでした',e);}
+    }
+  },600);
+}
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const DOW=['日','月','火','水','木','金','土'];
@@ -394,7 +421,9 @@ function openSettings(){
   $('sMe').value=s.me||'';$('sKey').value=s.key||'';$('sModel').value=s.model||'';
   $('sTimes').checked=!!s.showTimes;$('sWeekAll').checked=!!s.weekFull;
   const tb=$('sMembers');tb.textContent='';s.members.forEach(mb=>tb.appendChild(memberRow(mb)));
-  $('shareOut').hidden=true;
+  $('shareOut').hidden=true;$('copyOut').hidden=true;$('pasteIn').value='';
+  $('geminiBox').hidden=IN_CLAUDE&&!!claudeSample;$('shareKeyRow').hidden=IN_CLAUDE&&!!claudeSample;
+  $('saveWhere').textContent=cloud?'入力した内容は Claude のアカウントに保存されます（ほかの端末で開いても同じ内容が出ます）。':(LS?'入力した内容はこの端末のブラウザに保存されます。ときどき「書き出す」でバックアップしてください。':'この画面では入力した内容を保存できません。閉じる前に「書き出す」でコピーしておき、次に「貼り付けて読み込む」で戻してください。');
   $('setDlg').showModal();
 }
 function readSettingsForm(){
@@ -406,28 +435,38 @@ function readSettingsForm(){
 $('openSettings').addEventListener('click',openSettings);
 $('addMember').addEventListener('click',()=>$('sMembers').appendChild(memberRow({mode:'normal'})));
 $('saveSettings').addEventListener('click',()=>{readSettingsForm();save();$('setDlg').close();render();});
+function showOut(text){const ta=$('shareOut');ta.hidden=false;ta.value=text;ta.select();$('copyOut').hidden=false;}
+$('copyOut').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('shareOut').value);$('copyOut').textContent='コピーしました';}catch(e){$('shareOut').select();}setTimeout(()=>$('copyOut').textContent='コピー',1500);});
+function importData(v){
+  if(v&&v.months){Object.entries(v.months).forEach(([k,mo])=>{db.months[k]=mo;});}
+  const st=v&&v.months?v.settings:v;
+  if(st&&typeof st==='object'&&('members' in st||'me' in st)){const key=db.settings.key;db.settings=Object.assign({},DEFAULT_SETTINGS,st);if(!db.settings.key)db.settings.key=key;}
+  else if(!(v&&v.months))throw new Error('形式がちがいます');
+}
+$('pasteApply').addEventListener('click',async()=>{
+  const t=$('pasteIn').value.trim();if(!t)return;
+  try{const v=t.startsWith('{')?JSON.parse(t):JSON.parse(await unpackB64(t.replace(/^.*#setup=/,'')));importData(v);save();$('setDlg').close();render();alertBanner('読み込みました。');}
+  catch(e){alertBanner('読み込めませんでした。コピーした内容をそのまま貼り付けてください。');$('setDlg').close();}
+});
 $('exportBtn').addEventListener('click',()=>{
   const data={...db,settings:{...db.settings,key:''}};
+  if(IN_CLAUDE){showOut(JSON.stringify(data));return;}
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='shokudo-memo-'+new Date().toISOString().slice(0,10)+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
 $('importFile').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const v=JSON.parse(await f.text());if(!v||!v.months)throw new Error('形式がちがいます');
-    Object.entries(v.months).forEach(([k,mo])=>{db.months[k]=mo;});
-    if(v.settings){const key=db.settings.key;db.settings=Object.assign({},DEFAULT_SETTINGS,v.settings);if(!db.settings.key)db.settings.key=key;}
+  try{importData(JSON.parse(await f.text()));
     save();$('setDlg').close();render();alertBanner('読み込みました。');
   }catch(err){alertBanner('読み込めませんでした: '+err.message);}
   e.target.value='';
 });
 $('shareSetup').addEventListener('click',async()=>{
   readSettingsForm();save();
-  const withKey=db.settings.key&&confirm('APIキーもリンクに入れますか？（入れると、リンクを開いた人がそのキーで読み取りを使えます）');
-  const s={...db.settings,key:withKey?db.settings.key:'',view:''};
-  const url=location.origin+location.pathname+'#setup='+await packB64(JSON.stringify(s));
-  const ta=$('shareOut');ta.hidden=false;ta.value=url;ta.select();
-  try{await navigator.clipboard.writeText(url);}catch(e){}
+  const s={...db.settings,key:$('shareKey').checked?db.settings.key:'',view:''};
+  const code=await packB64(JSON.stringify(s));
+  showOut(IN_CLAUDE?code:location.origin+location.pathname+'#setup='+code);
 });
 async function packB64(str){
   const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'));
@@ -481,11 +520,38 @@ async function prepImage(file,imgEl){
   const max=2400;const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  const url=c.toDataURL('image/jpeg',0.9);imgEl.src=url;imgEl.hidden=false;
-  return url.split(',')[1];
+  imgEl.src=c.toDataURL('image/jpeg',0.85);imgEl.hidden=false;
+  return c;
 }
+const b64Of=c=>c.toDataURL('image/jpeg',0.9).split(',')[1];
+// Claude は1枚を約1.2メガピクセルに縮めるので、細かい表は長い方向に2つに分けて（少し重ねて）送る
+function splitCanvas(c){
+  const wide=c.width>=c.height;const L=wide?c.width:c.height;const part=Math.round(L*0.54);
+  return [0,L-part].map(off=>{const o=document.createElement('canvas');
+    o.width=wide?part:c.width;o.height=wide?c.height:part;
+    o.getContext('2d').drawImage(c,wide?-off:0,wide?0:-off);return o;});
+}
+const blobOf=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
 $('fileShift').addEventListener('change',async e=>{const f=e.target.files[0];imgs.shift=f?await prepImage(f,$('imgShift')):null;});
 $('fileMenu').addEventListener('change',async e=>{const f=e.target.files[0];imgs.menu=f?await prepImage(f,$('imgMenu')):null;});
+async function readWithAI(prompt,canvas){
+  if(claudeSample){
+    const parts=splitCanvas(canvas);const blobs=await Promise.all(parts.map(blobOf));
+    const wide=canvas.width>=canvas.height;
+    const note=`\n\n画像は同じ1枚の表を${wide?'左半分と右半分':'上半分と下半分'}に分けた2枚です（境目は少し重なっています）。2枚を合わせて1つの表として読み、重なった部分を二重に数えないでください。`;
+    return await claudeSample.json(prompt+note,{images:blobs,modelTier:'complex'});
+  }
+  return await callGemini(prompt,b64Of(canvas));
+}
+function aiError(e){
+  const c=e&&e.code;
+  if(c==='not_granted')return 'Claude の利用が許可されませんでした。もう一度「読み取る」を押して「許可」を選んでください。';
+  if(c==='rate_limited')return 'Claude の利用上限に達しました。しばらくしてからもう一度試してください。';
+  if(c==='images_unavailable')return 'この画面では写真を Claude に送れません。';
+  if(c==='session_expired')return 'Claude にもう一度ログインしてください。';
+  if(c==='invalid_json')return '読み取り結果の形がくずれていました。もう一度試してください。';
+  return (e&&e.message)||String(e);
+}
 
 async function callGemini(prompt,b64){
   const key=db.settings.key;let model=db.settings.model||'gemini-flash-latest';
@@ -506,23 +572,24 @@ async function callGemini(prompt,b64){
 }
 let pending=null;
 $('openRead').addEventListener('click',()=>{
-  $('readNoKey').hidden=!!db.settings.key;$('doRead').disabled=!db.settings.key;
+  const ok=!!claudeSample||!!db.settings.key;
+  $('readNoKey').hidden=ok;$('doRead').disabled=!ok;
   $('readStatus').textContent='';$('readStatus').className='status';$('readPreview').hidden=true;$('applyRead').disabled=true;pending=null;
   $('readDlg').showModal();
 });
 $('doRead').addEventListener('click',async()=>{
   if(!imgs.shift&&!imgs.menu){$('readStatus').textContent='写真を選んでください。';return;}
-  const st=$('readStatus');st.className='status';st.textContent='読み取り中…（1枚20秒くらいかかります）';
+  const st=$('readStatus');st.className='status';st.textContent=claudeSample?'Claude が読み取り中…（1〜2分かかることがあります。はじめての時は「許可」を聞かれます）':'読み取り中…（1枚20秒くらいかかります）';
   $('doRead').disabled=true;$('applyRead').disabled=true;
   const res={};
   try{
     const jobs=[];
-    if(imgs.shift)jobs.push(callGemini(PROMPT_SHIFT,imgs.shift).then(v=>res.shift=v));
-    if(imgs.menu)jobs.push(callGemini(PROMPT_MENU,imgs.menu).then(v=>res.menu=v));
+    if(imgs.shift)jobs.push(readWithAI(PROMPT_SHIFT,imgs.shift).then(v=>res.shift=v));
+    if(imgs.menu)jobs.push(readWithAI(PROMPT_MENU,imgs.menu).then(v=>res.menu=v));
     await Promise.all(jobs);
     pending=res;showPreview(res);st.textContent='読み取りました。下の内容を確認して「この内容で反映」を押してください。まちがいは反映した後に日付をタップして直せます。';
     $('applyRead').disabled=false;
-  }catch(e){st.className='status err';st.textContent='読み取れませんでした: '+e.message;}
+  }catch(e){st.className='status err';st.textContent='読み取れませんでした: '+aiError(e);}
   $('doRead').disabled=false;
 });
 function targetKey(r){
@@ -581,20 +648,47 @@ $('applyRead').addEventListener('click',()=>{
 });
 
 /* ===== 月の切り替えなど ===== */
-function shiftMonth(n){const {y,m}=parseKey(curKey());const d=new Date(y,m-1+n,1);$('month').value=monthKey(d.getFullYear(),d.getMonth()+1);localStorage.setItem('shokudo.lastMonth',$('month').value);render();}
+function shiftMonth(n){const {y,m}=parseKey(curKey());const d=new Date(y,m-1+n,1);$('month').value=monthKey(d.getFullYear(),d.getMonth()+1);lsSet('shokudo.lastMonth',$('month').value);render();}
 $('prev').addEventListener('click',()=>shiftMonth(-1));
 $('next').addEventListener('click',()=>shiftMonth(1));
-$('month').addEventListener('change',()=>{if(!/^\d{4}-\d{2}$/.test($('month').value))return;localStorage.setItem('shokudo.lastMonth',$('month').value);render();});
+$('month').addEventListener('change',()=>{if(!/^\d{4}-\d{2}$/.test($('month').value))return;lsSet('shokudo.lastMonth',$('month').value);render();});
 $('toggleView').addEventListener('click',()=>{db.settings.view=db.settings.view==='list'?'cal':'list';save();render();});
 $('print').addEventListener('click',()=>{const v=db.settings.view;if(v==='list'){db.settings.view='cal';render();}window.print();if(v==='list'){db.settings.view=v;render();}});
 
 (function init(){
-  const last=localStorage.getItem('shokudo.lastMonth');
+  const last=lsGet('shokudo.lastMonth');
   const now=new Date();
   $('month').value=last&&/^\d{4}-\d{2}$/.test(last)?last:monthKey(now.getFullYear(),now.getMonth()+1);
   if(!db.settings.view)db.settings.view=matchMedia('(max-width:600px)').matches?'list':'cal';
+  if(IN_CLAUDE)$('print').hidden=true; // アーティファクトの中では印刷できない
   render();applyHash();
+  if(IN_CLAUDE)initClaude();
 })();
+async function initClaude(){
+  try{
+    const sm=await window.claude.use('sample');
+    if(sm){const lim=await sm.limits().catch(()=>null);if(lim&&lim.images)claudeSample=sm;}
+  }catch(e){}
+  try{
+    const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(d&&u){
+      const id=await u.id();
+      if(id){
+        const base='data/users/'+id+'/';
+        const snap=await d.collection('data/users/'+id).get();
+        if(!snap.metadata||!snap.metadata.fromCache||snap.docs.length){
+          snap.docs.forEach(doc=>{const v=doc.data();const nm=doc.id||'';
+            if(nm==='settings'){const key=db.settings.key;db.settings=Object.assign({},DEFAULT_SETTINGS,v);if(!db.settings.key)db.settings.key=key;}
+            else if(nm.startsWith('m')&&!db.months[nm.slice(1)])db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
+            else if(nm.startsWith('m'))db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
+            cloudSent[nm]=JSON.stringify(v);});
+          if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,PRESET);
+          cloud=d;cloudBase=base;lsSet(KEY,JSON.stringify(db));saveCloud();render();
+        }
+      }
+    }
+  }catch(e){console.warn('Claude の保存は使えません',e);}
+}
 </script>
 </body>
 </html>
