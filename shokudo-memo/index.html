@@ -52,7 +52,8 @@ header.top h1 small{display:block;font-size:.72rem;font-weight:500;color:var(--m
 .day.sat .num{color:var(--sat)} .day.sun .num{color:var(--sun)}
 .mybadge{font-size:.74rem;font-weight:700;background:var(--me);color:var(--on);border-radius:999px;padding:1px 8px;white-space:nowrap;box-shadow:0 1px 3px rgba(47,125,79,.35)}
 .menu{font-size:.82rem;line-height:1.35}
-.menu .tag{display:inline-block;font-size:.66rem;font-weight:700;border-radius:4px;padding:0 4px;margin-right:4px;color:#fff;vertical-align:1px;line-height:1.5}
+.menu .mline{display:flex;align-items:flex-start;gap:4px}
+.menu .tag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;margin-top:.05em;font-size:.68rem;font-weight:700;border-radius:4px;color:#fff;line-height:1}
 .tag.t-daily{background:#2f7d4f} .tag.t-don{background:#c2410c} .tag.t-men{background:#2563eb}
 .memo{font-size:.78rem;color:#7c3aed;font-weight:600}
 .staff{margin-top:auto;font-size:.72rem;color:var(--staff);line-height:1.35;border-top:1px dashed var(--line);padding-top:2px}
@@ -94,7 +95,8 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
 
 @media (max-width:760px){
   .day{min-height:104px;padding:3px}
-  .cal .menu{font-size:.7rem} .cal .menu .tag{font-size:.58rem;padding:0 2px;margin-right:2px}
+  .cal .menu{font-size:.7rem} .cal .menu .tag{font-size:.58rem}
+  .cal .menu .mline{gap:2px}
   .cal .staff{font-size:.6rem}
   .cal .day .num{font-size:.8rem;flex-wrap:wrap;gap:2px}
   .cal .mybadge{font-size:.6rem;padding:0 3px}
@@ -379,8 +381,9 @@ function render(){
       const menu=el('div','menu');
       const full=db.settings.weekFull&&isWeekFirst(mo,y,m,d);
       // 週始めは 日替・丼・麺 を同じ大きさで、色つきのマークで見分ける
-      const line=(cls,tag,text)=>{const s=el('div','');if(full)s.appendChild(el('span','tag '+cls,tag));s.appendChild(document.createTextNode(text));menu.appendChild(s);};
-      if(info.menu.daily)line('t-daily','日替',info.menu.daily);
+      // 替・丼・麺 は1文字のマークで頭をそろえる（替は毎日、丼と麺は週始めだけ）
+      const line=(cls,tag,text)=>{const s=el('div','mline');s.appendChild(el('span','tag '+cls,tag));s.appendChild(el('span','',text));menu.appendChild(s);};
+      if(info.menu.daily)line('t-daily','替',info.menu.daily);
       if(full){if(info.menu.don)line('t-don','丼',info.menu.don);if(info.menu.men)line('t-men','麺',info.menu.men);}
       cell.appendChild(menu);
     }
@@ -711,7 +714,7 @@ function drawCalendar(){
     if(closed){if(info.menu.closed)add('お休み',16,'#6b7280');}
     else{
       const full=db.settings.weekFull&&isWeekFirst(mo,y,m,d);
-      if(info.menu.daily)add(info.menu.daily,19,'#1f2421',false,full?'日替':'','#2f7d4f');
+      if(info.menu.daily)add(info.menu.daily,19,'#1f2421',false,'替','#2f7d4f');
       if(full){if(info.menu.don)add(info.menu.don,19,'#1f2421',false,'丼','#c2410c');if(info.menu.men)add(info.menu.men,19,'#1f2421',false,'麺','#2563eb');}
     }
     const staff=staffGroups(info).map(g=>g.map(x=>x.text).join('・')).join('、');
