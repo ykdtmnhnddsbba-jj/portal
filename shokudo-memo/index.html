@@ -38,7 +38,7 @@ header.top h1 small{display:block;font-size:.72rem;font-weight:500;color:var(--m
 .banner[hidden]{display:none}
 
 /* calendar */
-.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1.15fr)) repeat(2,minmax(0,.7fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--surface);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(40,50,40,.07)}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--surface);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(40,50,40,.07)}
 .dow{font-size:.72rem;font-weight:700;text-align:center;padding:7px 0;letter-spacing:.1em;color:var(--muted);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
 .dow.sat{color:var(--sat)} .dow.sun{color:var(--sun)}
 .day{position:relative;min-height:128px;padding:4px 5px 5px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px;cursor:pointer;background:var(--surface);text-align:left;font-size:.8rem}
@@ -106,7 +106,7 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
   body{background:#fff}
   .noprint,.tools,header.top .month button{display:none!important}
   .wrap{max-width:none;padding:0}
-  .cal{grid-template-columns:repeat(5,1.15fr) repeat(2,.7fr)}
+  .cal{grid-template-columns:repeat(5,1fr)}
   .day{min-height:31mm;break-inside:avoid}
   .day.me{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .mybadge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -361,13 +361,15 @@ function render(){
   const view=$('view');view.textContent='';
   const mt=el('div','mtitle');mt.appendChild(el('span','',y+'年'));mt.appendChild(document.createTextNode(m+'月'));view.appendChild(mt);
   const box=el('div',list?'list':'cal');
-  if(!list){['月','火','水','木','金','土','日'].forEach((n,i)=>box.appendChild(el('div','dow'+(i===5?' sat':i===6?' sun':''),n)));}
+  // 土日の列は出さない（平日だけのカレンダー）
+  if(!list){['月','火','水','木','金'].forEach(n=>box.appendChild(el('div','dow',n)));}
   const days=new Date(y,m,0).getDate();
-  const lead=(new Date(y,m-1,1).getDay()+6)%7;
+  const wd1=(new Date(y,m-1,1).getDay()+6)%7;const lead=wd1>=5?0:wd1;let nWeek=0;
   if(!list)for(let i=0;i<lead;i++)box.appendChild(el('div','day out'));
   let hasAny=false;
   for(let d=1;d<=days;d++){
     const w=new Date(y,m-1,d).getDay();
+    if(w===0||w===6)continue;nWeek++;
     const info=dayInfo(mo,d);
     const closed=isClosed(info.menu,y,m,d);
     const cell=el('div','day'+(w===6?' sat':w===0?' sun':'')+(closed?' closed':'')+(info.mine?' me':''));
@@ -404,7 +406,7 @@ function render(){
     cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
     box.appendChild(cell);
   }
-  if(!list){const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)box.appendChild(el('div','day out'));}
+  if(!list){const tail=(5-(lead+nWeek)%5)%5;for(let i=0;i<tail;i++)box.appendChild(el('div','day out'));}
   view.appendChild(box);
   const b=$('banner');
   if(!db.settings.me){b.hidden=false;b.textContent='はじめに「設定」で自分の名前（シフト表の行の名前）を入れてください。自分のシフトの日が目立つようになります。';}
@@ -697,16 +699,18 @@ function wrapText(ctx,text,maxW){
 }
 function drawCalendar(){
   const k=curKey();const {y,m}=parseKey(k);const mo=getMonth(k);
-  const W=1600,pad=24,head=70,dowH=34;
-  const colW=[0,1,2,3,4].map(()=>1.15).concat([.7,.7]);const tot=colW.reduce((a,b)=>a+b,0);
+  const W=1400,pad=24,head=70,dowH=34;
+  const colW=[1,1,1,1,1];const tot=colW.reduce((a,b)=>a+b,0);
   const cw=colW.map(w=>(W-pad*2)*w/tot);const cx=[];cw.reduce((x,w,i)=>(cx[i]=x,x+w),pad);
-  const days=new Date(y,m,0).getDate();const lead=(new Date(y,m-1,1).getDay()+6)%7;const rows=Math.ceil((lead+days)/7);
+  const days=new Date(y,m,0).getDate();const wd1=(new Date(y,m-1,1).getDay()+6)%7;const lead=wd1>=5?0:wd1;
+  const wdays=[];for(let d=1;d<=days;d++){const w=new Date(y,m-1,d).getDay();if(w!==0&&w!==6)wdays.push(d);}
+  const rows=Math.ceil((lead+wdays.length)/5);
   const font='"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif';
   const meas=document.createElement('canvas').getContext('2d');
   // 1マスの中身を先に組み立てて、行ごとの高さを決める
   const cells=[];
-  for(let d=1;d<=days;d++){
-    const idx=lead+d-1,col=idx%7,row=Math.floor(idx/7);
+  wdays.forEach((d,k)=>{
+    const idx=lead+k,col=idx%5,row=Math.floor(idx/5);
     const info=dayInfo(mo,d);const w=cw[col]-14-(info.mine?4:0);const closed=isClosed(info.menu,y,m,d);const lines=[];
     const add=(t,size,color,bold,tag,tagColor)=>{meas.font=(bold?'700 ':'')+size+'px '+font;const tw=tag?size*tag.length*0.95+12:0;
       wrapText(meas,t,w-tw).forEach((l,i)=>lines.push({t:l,size,color,bold,tag:i===0?tag:'',tagColor,indent:tw}));};
@@ -724,7 +728,7 @@ function drawCalendar(){
     if(mkW){meas.font='15px '+font;const last=sl.length?meas.measureText(sl[sl.length-1]).width+8:0;if(!sl.length||last+mkW>w)sl.push('');}
     const h=34+lines.reduce((a,l)=>a+l.size+5,0)+(sl.length?10+sl.length*20:0)+8;
     cells.push({d,col,row,info,closed,lines,sl,h,w:new Date(y,m-1,d).getDay()});
-  }
+  });
   const rowH=[];for(let r=0;r<rows;r++)rowH[r]=Math.max(150,...cells.filter(c=>c.row===r).map(c=>c.h));
   const ry=[];rowH.reduce((yy,h,i)=>(ry[i]=yy,yy+h),pad+head+dowH);
   const H=ry[rows-1]+rowH[rows-1]+pad+30;
@@ -732,8 +736,8 @@ function drawCalendar(){
   g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.textBaseline='top';
   g.fillStyle='#1f2421';g.font='700 34px '+font;g.fillText(y+'年'+m+'月 食堂メモ',pad,pad+8);
   if(db.settings.me){g.font='18px '+font;g.fillStyle='#2f7d4f';g.fillText('■ 緑の枠＝'+db.settings.me+'さんの出勤日',pad+360,pad+20);}
-  ['月','火','水','木','金','土','日'].forEach((n,i)=>{g.fillStyle='#eef1ec';g.fillRect(cx[i],pad+head,cw[i],dowH);g.fillStyle=i===5?'#2563eb':i===6?'#c2410c':'#1f2421';g.font='700 17px '+font;g.fillText(n,cx[i]+cw[i]/2-8,pad+head+8);});
-  for(let r=0;r<rows;r++)for(let i=0;i<7;i++){g.fillStyle='#f7f7f4';g.fillRect(cx[i],ry[r],cw[i],rowH[r]);}
+  ['月','火','水','木','金'].forEach((n,i)=>{g.fillStyle='#eef1ec';g.fillRect(cx[i],pad+head,cw[i],dowH);g.fillStyle='#1f2421';g.font='700 17px '+font;g.fillText(n,cx[i]+cw[i]/2-8,pad+head+8);});
+  for(let r=0;r<rows;r++)for(let i=0;i<5;i++){g.fillStyle='#f7f7f4';g.fillRect(cx[i],ry[r],cw[i],rowH[r]);}
   cells.forEach(cl=>{
     let x=cx[cl.col];const yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
     g.fillStyle=cl.info.mine?'#eef7f0':cl.closed?'#efefec':'#ffffff';
@@ -752,7 +756,7 @@ function drawCalendar(){
         cl.info.marks.forEach(a=>{g.strokeStyle='#1f2421';g.lineWidth=1.3;g.beginPath();g.arc(mx+10,my,10,0,Math.PI*2);g.stroke();g.font='13px '+font;g.fillStyle='#1f2421';g.fillText(a,mx+10-g.measureText(a).width/2,my-7);mx+=26;});}}
   });
   g.strokeStyle='#cfd3cc';g.lineWidth=1;
-  for(let r=0;r<rows;r++)for(let i=0;i<7;i++)g.strokeRect(cx[i]+.5,ry[r]+.5,cw[i],rowH[r]);
+  for(let r=0;r<rows;r++)for(let i=0;i<5;i++)g.strokeRect(cx[i]+.5,ry[r]+.5,cw[i],rowH[r]);
   cells.filter(cl=>cl.info.mine).forEach(cl=>{const x=cx[cl.col],yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
     g.strokeStyle='#2f7d4f';g.lineWidth=4;g.strokeRect(x+2.5,yy+2.5,w-4,h-4);});
   g.font='14px '+font;g.fillStyle='#8a918c';g.fillText('食堂メモ手帖で作成（この画像を「画像から取り込む」で選ぶと元に戻せます）',pad,H-pad-14);
