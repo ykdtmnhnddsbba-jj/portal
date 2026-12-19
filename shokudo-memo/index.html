@@ -142,14 +142,12 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
       <input type="file" accept="image/*" id="fileMenu">
       <img id="imgMenu" alt="" hidden>
     </div>
-    <p class="note">どちらか片方だけでも読み取れます。読み取った内容は、反映する前にここで確認できます。</p>
+    <p class="note">どちらか片方だけでも読み取れます。読み取った内容はそのままカレンダーに入ります。まちがいは日付をタップして直せます。</p>
     <div class="status" id="readStatus"></div>
-    <div class="preview" id="readPreview" hidden></div>
   </div>
   <footer>
     <button class="btn" value="cancel">閉じる</button>
-    <button class="btn" type="button" id="doRead">読み取る</button>
-    <button class="btn primary" type="button" id="applyRead" disabled>この内容で反映</button>
+    <button class="btn primary" type="button" id="doRead">読み取って反映</button>
   </footer>
 </form></dialog>
 
@@ -536,7 +534,16 @@ function splitCanvas(c){
 const blobOf=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
 $('fileShift').addEventListener('change',async e=>{const f=e.target.files[0];imgs.shift=f?await prepImage(f,$('imgShift')):null;});
 $('fileMenu').addEventListener('change',async e=>{const f=e.target.files[0];imgs.menu=f?await prepImage(f,$('imgMenu')):null;});
-async function readWithAI(prompt,canvas){
+// AI の答えが {"result":{...}} のように包まれていたら中身を取り出す
+function unwrap(v){
+  if(!v||typeof v!=='object')return v;
+  if(Array.isArray(v))return v.length===1?unwrap(v[0]):v;
+  if('people' in v||'days' in v)return v;
+  for(const x of Object.values(v)){if(x&&typeof x==='object'&&!Array.isArray(x)&&('people' in x||'days' in x))return x;}
+  return v;
+}
+async function readWithAI(prompt,canvas){return unwrap(await readWithAI0(prompt,canvas));}
+async function readWithAI0(prompt,canvas){
   if(claudeSample){
     const parts=splitCanvas(canvas);const blobs=await Promise.all(parts.map(blobOf));
     const wide=canvas.width>=canvas.height;
@@ -572,25 +579,23 @@ async function callGemini(prompt,b64){
   const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('読み取り結果が空でした');
   return JSON.parse(m[0]);
 }
-let pending=null;
 $('openRead').addEventListener('click',()=>{
   const ok=!!claudeSample||!!db.settings.key;
   $('readNoKey').hidden=ok;$('doRead').disabled=!ok;
-  $('readStatus').textContent='';$('readStatus').className='status';$('readPreview').hidden=true;$('applyRead').disabled=true;pending=null;
+  $('readStatus').textContent='';$('readStatus').className='status';
   $('readDlg').showModal();
 });
 $('doRead').addEventListener('click',async()=>{
   if(!imgs.shift&&!imgs.menu){$('readStatus').textContent='写真を選んでください。';return;}
   const st=$('readStatus');st.className='status';st.textContent=claudeSample?'Claude が読み取り中…（1〜2分かかることがあります。はじめての時は「許可」を聞かれます）':'読み取り中…（1枚20秒くらいかかります）';
-  $('doRead').disabled=true;$('applyRead').disabled=true;
+  $('doRead').disabled=true;
   const res={};
   try{
     const jobs=[];
     if(imgs.shift)jobs.push(readWithAI(PROMPT_SHIFT,imgs.shift).then(v=>res.shift=v));
     if(imgs.menu)jobs.push(readWithAI(PROMPT_MENU,imgs.menu).then(v=>res.menu=v));
     await Promise.all(jobs);
-    pending=res;showPreview(res);st.textContent='読み取りました。下の内容を確認して「この内容で反映」を押してください。まちがいは反映した後に日付をタップして直せます。';
-    $('applyRead').disabled=false;
+    applyResult(res);
   }catch(e){st.className='status err';st.textContent='読み取れませんでした: '+aiError(e);}
   $('doRead').disabled=false;
 });
@@ -603,51 +608,42 @@ function targetKey(r){
   }
   return curKey();
 }
-function showPreview(res){
-  const pv=$('readPreview');pv.textContent='';pv.hidden=false;
-  const t=el('table','t');const tb=document.createElement('tbody');t.appendChild(tb);
-  const row=(a,b,unsure)=>{const tr=document.createElement('tr');const th=el('th','',a);const td=el('td','',b);if(unsure){td.appendChild(el('span','warnmark',' ？要確認'));}tr.appendChild(th);tr.appendChild(td);tb.appendChild(tr);};
-  if(res.shift){
-    const k=targetKey(res.shift);row('シフト表',k.replace('-','年')+'月分');
-    (res.shift.people||[]).forEach(p=>{
-      const cells=(p.cells||[]).map(c=>c.day+'日 '+[c.top,c.bottom].filter(Boolean).join(' ')+(c.unsure?'(?)':''));
-      row(p.name+(isMe(p.name||'')?'（自分）':''),cells.join('、')||'—',(p.cells||[]).some(c=>c.unsure));
-    });
-  }
-  if(res.menu){
-    const k=targetKey(res.menu);row('メニュー表',k.replace('-','年')+'月分');
-    (res.menu.days||[]).forEach(d=>row(d.day+'日',d.closed?'お休み':[d.daily,d.don,d.men].filter(Boolean).join(' ／ '),d.unsure));
-  }
-  pv.appendChild(t);
-}
-$('applyRead').addEventListener('click',()=>{
-  if(!pending)return;let last=null;
+const str=v=>v==null?'':String(v).trim();
+// 読み取った結果をそのままカレンダーに入れる（AI の答えの形が少しちがっても止まらないように、値はすべて文字にしてから使う）
+function applyResult(pending){
+  let last=null;const nShift=new Set(),nMenu=[];
   if(pending.shift){
     const k=targetKey(pending.shift);const mo=getMonth(k);last=k;
     mo.shifts={};
-    (pending.shift.people||[]).forEach(p=>{
-      const name=String(p.name||'').trim();if(!name)return;
-      const cells=p.cells||[];
+    (Array.isArray(pending.shift.people)?pending.shift.people:[]).forEach(p=>{
+      const name=str(p&&p.name);if(!name)return;
+      const cells=Array.isArray(p.cells)?p.cells.filter(Boolean):[];
       ensureMember(name,cells.some(c=>normTime(c.top)));
       cells.forEach(c=>{
         const d=Number(c.day);if(!d)return;
         const t=normTime(c.top);
-        const s=t?{name,time:t,role:String(c.bottom||'').trim()}:{name,time:'',role:'',text:[c.top,c.bottom].filter(Boolean).join(' ')};
-        (mo.shifts[d]=mo.shifts[d]||[]).push(s);
+        const s=t?{name,time:t,role:str(c.bottom)}:{name,time:'',role:'',text:[str(c.top),str(c.bottom)].filter(Boolean).join(' ')};
+        if(!s.time&&!s.text)return;
+        (mo.shifts[d]=mo.shifts[d]||[]).push(s);nShift.add(name);
       });
     });
   }
   if(pending.menu){
     const k=targetKey(pending.menu);const mo=getMonth(k);last=last||k;
-    (pending.menu.days||[]).forEach(d=>{const n=Number(d.day);if(!n)return;
-      mo.menu[n]={closed:!!d.closed,daily:d.closed?'':(d.daily||'').trim(),don:d.closed?'':(d.don||'').trim(),men:d.closed?'':(d.men||'').trim()};});
+    (Array.isArray(pending.menu.days)?pending.menu.days:[]).forEach(d=>{if(!d)return;const n=Number(d.day);if(!n)return;
+      const closed=d.closed===true||d.closed==='true';
+      mo.menu[n]={closed,daily:closed?'':str(d.daily),don:closed?'':str(d.don),men:closed?'':str(d.men)};nMenu.push(n);});
   }
   save();$('readDlg').close();
-  if(last&&last!==curKey()){$('month').value=last;}
+  if(last&&last!==curKey()){$('month').value=last;lsSet('shokudo.lastMonth',last);}
   render();
-  if(pending.shift&&pending.menu&&targetKey(pending.shift)!==targetKey(pending.menu))alertBanner('シフト表とメニュー表の月がちがいました。それぞれの月に入れてあります。');
-  pending=null;
-});
+  const msg=[];
+  if(pending.shift)msg.push('シフト表（'+parseKey(targetKey(pending.shift)).m+'月・'+nShift.size+'人）');
+  if(pending.menu)msg.push('メニュー表（'+parseKey(targetKey(pending.menu)).m+'月・'+nMenu.length+'日分）');
+  let t=msg.join('と')+'を入れました。まちがいは日付をタップして直せます。消えないように「画像で保存」もしておくと安心です。';
+  if(pending.shift&&pending.menu&&targetKey(pending.shift)!==targetKey(pending.menu))t+='（シフト表とメニュー表の月がちがったので、それぞれの月に入れてあります）';
+  alertBanner(t);
+}
 
 /* ===== 画像で保存・画像から取り込む =====
    カレンダーを canvas に描いて PNG にする。PNG の tEXt チャンク "shokudo-memo" に、その月のデータ（deflate-raw → base64url）を入れておくので、
