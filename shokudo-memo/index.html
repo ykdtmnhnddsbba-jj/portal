@@ -41,16 +41,18 @@ header.top h1{font-size:1.25rem;margin:0;flex:1 1 auto}
 .day:hover{background:#fafbf8}
 .day.out{background:#f7f7f4;cursor:default;color:#bbb}
 .day.closed{background:var(--closed)}
-.day.me{outline:3px solid var(--me);outline-offset:-4px;background:var(--me-bg)}
+.day.me{background:linear-gradient(160deg,#dff1e5 0%,#f4fbf6 70%);box-shadow:inset 0 0 0 3px var(--me),inset 0 0 0 6px #fff,inset 0 0 0 7px #a9d5b8;border-radius:12px}
+.day.me::after{content:"";position:absolute;top:0;right:0;width:0;height:0;border-top:22px solid var(--me);border-left:22px solid transparent;border-top-right-radius:12px}
 .day .num{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:6px}
 .day.sat .num{color:var(--sat)} .day.sun .num{color:var(--sun)}
-.mybadge{font-size:.72rem;font-weight:700;background:var(--me);color:var(--on);border-radius:6px;padding:0 6px;white-space:nowrap}
+.mybadge{font-size:.74rem;font-weight:700;background:var(--me);color:var(--on);border-radius:999px;padding:1px 8px;white-space:nowrap;box-shadow:0 1px 3px rgba(47,125,79,.35)}
 .menu{font-size:.82rem;line-height:1.35}
 .menu .tag{display:inline-block;font-size:.66rem;font-weight:700;border-radius:4px;padding:0 4px;margin-right:4px;color:#fff;vertical-align:1px;line-height:1.5}
 .tag.t-daily{background:#2f7d4f} .tag.t-don{background:#c2410c} .tag.t-men{background:#2563eb}
 .memo{font-size:.78rem;color:#7c3aed;font-weight:600}
 .staff{margin-top:auto;font-size:.72rem;color:var(--muted);line-height:1.35;border-top:1px dashed var(--line);padding-top:2px}
 .staff b{color:var(--me)}
+.staff .marks{white-space:nowrap;margin-left:4px}
 .mark{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;border:1px solid currentColor;border-radius:50%;font-size:.7rem;margin-left:2px;color:var(--text)}
 .closedlabel{font-size:.75rem;color:var(--muted)}
 .warnmark{color:var(--warn);font-weight:700}
@@ -58,7 +60,7 @@ header.top h1{font-size:1.25rem;margin:0;flex:1 1 auto}
 /* list view */
 .list{display:flex;flex-direction:column;gap:8px}
 .list .day{min-height:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.list .day.me{outline:none;border:3px solid var(--me)}
+.list .day.me{border:none}
 .list .day .num{font-size:1rem}
 .list .menu{font-size:.95rem}
 .list .staff{font-size:.85rem}
@@ -271,11 +273,32 @@ function timeMinutes(t){const n=normTime(t);if(!n)return 9999;const [h,mi]=n.spl
 function shortTime(t){const n=normTime(t);if(!n)return '';return n.endsWith(':00')?n.slice(0,-3):n;}
 function shortRole(r){r=String(r||'').trim();if(/洗/.test(r))return '洗';return r;}
 
+// 自動で足したメンバーのうち、どの月のシフトにも出てこない人は消す（読みまちがいの名前が残らないように）
+function pruneMembers(){
+  const used=new Set();Object.values(db.months).forEach(mo=>Object.values(mo.shifts||{}).forEach(l=>(l||[]).forEach(x=>x&&used.add(x.name))));
+  const preset=new Set(PRESET?PRESET.members.map(x=>x.name):[]);
+  db.settings.members=db.settings.members.filter(mb=>!(mb.auto||(PRESET&&!preset.has(mb.name)))||used.has(mb.name));
+}
+// 自分の名前が1字ちがいで読まれていたら（例: 岩間→岩岡）、その月に自分がいない場合に限り自分の名前に直す
+function fixMyName(){
+  const me=(db.settings.me||'').trim();if(!me)return false;let changed=false;
+  const known=new Set(db.settings.members.filter(mb=>!mb.auto&&mb.name!==me).map(mb=>mb.name));
+  Object.values(db.months).forEach(mo=>{
+    const names=new Set();Object.values(mo.shifts||{}).forEach(l=>(l||[]).forEach(x=>x&&names.add(x.name)));
+    if(names.has(me))return;
+    const look=[...names].filter(n=>!known.has(n)&&n.length===me.length&&n[0]===me[0]);
+    if(look.length!==1)return;
+    Object.values(mo.shifts).forEach(l=>(l||[]).forEach(x=>{if(x&&x.name===look[0]){x.name=me;changed=true;}}));
+  });
+  if(changed)pruneMembers();
+  return changed;
+}
+function myLabel(m){const t=normTime(m.time);return [t?t+'〜':'',m.role].filter(Boolean).join(' ')||'出勤';}
 /* ===== メンバー設定 ===== */
 function member(name){return db.settings.members.find(x=>x.name===name);}
 function ensureMember(name,hasTime){
   if(!name||member(name))return;
-  db.settings.members.push({name,abbr:name.slice(0,1),mode:hasTime?'normal':'mark',markText:''});
+  db.settings.members.push({name,abbr:name.slice(0,1),mode:hasTime?'normal':'mark',markText:'',auto:true});
 }
 function isMe(name){const me=(db.settings.me||'').trim();return !!me&&name.replace(/\s/g,'')===me.replace(/\s/g,'');}
 
@@ -313,7 +336,7 @@ function isClosed(mn,y,m,d){
 /* ほかの人の並び: 時間は出さず、早い順に左から。同じ時間の人は「・」でつなぎ、時間がちがえば「、」で区切る。担当（レジ・洗 など）は付ける */
 function staffGroups(info){
   const all=info.others.map(p=>({p,me:false}));
-  if(info.mine){const mb=member(info.mine.name)||{};all.push({p:{...info.mine,abbr:mb.abbr||info.mine.name.slice(0,1)},me:true});}
+  if(info.mine)all.push({p:{...info.mine,abbr:shortTime(info.mine.time)},me:true}); // 自分だけは時間つき（例「9洗」）
   all.sort((a,b)=>timeMinutes(a.p.time)-timeMinutes(b.p.time));
   const groups=[];let lastT=null;
   all.forEach(({p,me})=>{const t=timeMinutes(p.time);const item={text:p.abbr+shortRole(p.role),me};
@@ -340,8 +363,7 @@ function render(){
     const cell=el('div','day'+(w===6?' sat':w===0?' sun':'')+(closed?' closed':'')+(info.mine?' me':''));
     cell.tabIndex=0;cell.setAttribute('role','button');
     const num=el('div','num',list?(m+'/'+d+'（'+DOW[w]+'）'):String(d));
-    if(info.mine){num.appendChild(el('span','mybadge',[shortTime(info.mine.time),info.mine.role].filter(Boolean).join(' ')||'出勤'));}
-    info.marks.forEach(a=>num.appendChild(el('span','mark',a)));
+    if(info.mine){num.appendChild(el('span','mybadge',myLabel(info.mine)));}
     cell.appendChild(num);
     if(info.memo)cell.appendChild(el('div','memo',info.memo));
     if(info.menu.daily||info.menu.don||info.menu.men||info.menu.closed)hasAny=true;
@@ -356,13 +378,15 @@ function render(){
       cell.appendChild(menu);
     }
     const ppl=info.others.slice().sort((a,b)=>timeMinutes(a.time)-timeMinutes(b.time));
-    if(ppl.length||info.mine){
+    if(ppl.length||info.mine||info.marks.length){
       hasAny=true;
       const st=el('div','staff');
       staffGroups(info).forEach((grp,i)=>{
         if(i)st.appendChild(document.createTextNode('、'));
         grp.forEach((x,j)=>{if(j)st.appendChild(document.createTextNode('・'));st.appendChild(x.me?el('b','',x.text):document.createTextNode(x.text));});
       });
+      // 村・宇 などの印は、シフトの並びのいちばん最後に丸囲みで
+      if(info.marks.length){const mk=el('span','marks');info.marks.forEach(a=>mk.appendChild(el('span','mark',a)));st.appendChild(mk);}
       cell.appendChild(st);
     }
     const open=()=>openDay(d);
@@ -596,7 +620,9 @@ $('doRead').addEventListener('click',async()=>{
   const res={};
   try{
     const jobs=[];
-    if(imgs.shift)jobs.push(readWithAI(PROMPT_SHIFT,imgs.shift).then(v=>res.shift=v));
+    const names=db.settings.members.filter(mb=>!mb.auto).map(mb=>mb.name);
+    const hint=names.length?'\n- 名前の列にいる人は、次の一覧のだれかのはずです。名前は必ずこの一覧と同じ書き方にしてください（よく似た字に読みまちがえないこと）: '+names.join('、'):'';
+    if(imgs.shift)jobs.push(readWithAI(PROMPT_SHIFT+hint,imgs.shift).then(v=>res.shift=v));
     if(imgs.menu)jobs.push(readWithAI(PROMPT_MENU,imgs.menu).then(v=>res.menu=v));
     await Promise.all(jobs);
     applyResult(res);
@@ -638,6 +664,7 @@ function applyResult(pending){
       const closed=d.closed===true||d.closed==='true';
       mo.menu[n]={closed,daily:closed?'':str(d.daily),don:closed?'':str(d.don),men:closed?'':str(d.men)};nMenu.push(n);});
   }
+  fixMyName();pruneMembers();
   save();$('readDlg').close();
   if(last&&last!==curKey()){$('month').value=last;lsSet('shokudo.lastMonth',last);}
   render();
@@ -669,8 +696,8 @@ function drawCalendar(){
   // 1マスの中身を先に組み立てて、行ごとの高さを決める
   const cells=[];
   for(let d=1;d<=days;d++){
-    const idx=lead+d-1,col=idx%7,row=Math.floor(idx/7);const w=cw[col]-14;
-    const info=dayInfo(mo,d);const closed=isClosed(info.menu,y,m,d);const lines=[];
+    const idx=lead+d-1,col=idx%7,row=Math.floor(idx/7);
+    const info=dayInfo(mo,d);const w=cw[col]-14-(info.mine?16:0);const closed=isClosed(info.menu,y,m,d);const lines=[];
     const add=(t,size,color,bold,tag,tagColor)=>{meas.font=(bold?'700 ':'')+size+'px '+font;const tw=tag?size*tag.length*0.95+12:0;
       wrapText(meas,t,w-tw).forEach((l,i)=>lines.push({t:l,size,color,bold,tag:i===0?tag:'',tagColor,indent:tw}));};
     if(info.memo)add(info.memo,17,'#7c3aed',true);
@@ -682,7 +709,10 @@ function drawCalendar(){
     }
     const staff=staffGroups(info).map(g=>g.map(x=>x.text).join('・')).join('、');
     const sl=[];if(staff){meas.font='15px '+font;wrapText(meas,staff,w).forEach(l=>sl.push(l));}
-    const h=34+lines.reduce((a,l)=>a+l.size+5,0)+(sl.length?10+sl.length*20:0)+8;
+    // 印（村・宇）は最後の行の後ろに。入らなければ次の行へ
+    const mkW=info.marks.length*26;
+    if(mkW){meas.font='15px '+font;const last=sl.length?meas.measureText(sl[sl.length-1]).width+8:0;if(!sl.length||last+mkW>w)sl.push('');}
+    const h=34+lines.reduce((a,l)=>a+l.size+5,0)+(sl.length?10+sl.length*20:0)+8+(info.mine?12:0);
     cells.push({d,col,row,info,closed,lines,sl,h,w:new Date(y,m-1,d).getDay()});
   }
   const rowH=[];for(let r=0;r<rows;r++)rowH[r]=Math.max(150,...cells.filter(c=>c.row===r).map(c=>c.h));
@@ -695,23 +725,29 @@ function drawCalendar(){
   ['月','火','水','木','金','土','日'].forEach((n,i)=>{g.fillStyle='#eef1ec';g.fillRect(cx[i],pad+head,cw[i],dowH);g.fillStyle=i===5?'#2563eb':i===6?'#c2410c':'#1f2421';g.font='700 17px '+font;g.fillText(n,cx[i]+cw[i]/2-8,pad+head+8);});
   for(let r=0;r<rows;r++)for(let i=0;i<7;i++){g.fillStyle='#f7f7f4';g.fillRect(cx[i],ry[r],cw[i],rowH[r]);}
   cells.forEach(cl=>{
-    const x=cx[cl.col],yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
-    g.fillStyle=cl.info.mine?'#eaf5ee':cl.closed?'#efefec':'#ffffff';g.fillRect(x,yy,w,h);
-    let ty=yy+8;
+    let x=cx[cl.col];const yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
+    if(cl.info.mine){const gr=g.createLinearGradient(x,yy,x+w,yy+h);gr.addColorStop(0,'#dff1e5');gr.addColorStop(.7,'#f4fbf6');g.fillStyle=gr;}else g.fillStyle=cl.closed?'#efefec':'#ffffff';
+    g.fillRect(x,yy,w,h);
+    const ox=cl.info.mine?8:0;x+=ox; // 自分の日は枠の内側に寄せる
+    let ty=yy+8+ox/2;
     g.font='700 22px '+font;g.fillStyle=cl.w===6?'#2563eb':cl.w===0?'#c2410c':'#1f2421';g.fillText(String(cl.d),x+8,ty);
     let bx=x+8+g.measureText(String(cl.d)).width+8;
-    if(cl.info.mine){const t=[shortTime(cl.info.mine.time),cl.info.mine.role].filter(Boolean).join(' ')||'出勤';g.font='700 16px '+font;const tw=g.measureText(t).width+14;g.fillStyle='#2f7d4f';g.beginPath();g.roundRect?g.roundRect(bx,ty+1,tw,24,6):g.rect(bx,ty+1,tw,24);g.fill();g.fillStyle='#fff';g.fillText(t,bx+7,ty+5);bx+=tw+6;}
-    cl.info.marks.forEach(a=>{g.strokeStyle='#1f2421';g.lineWidth=1.5;g.beginPath();g.arc(bx+12,ty+13,11,0,Math.PI*2);g.stroke();g.font='14px '+font;g.fillStyle='#1f2421';g.fillText(a,bx+12-g.measureText(a).width/2,ty+6);bx+=28;});
+    if(cl.info.mine){const t=myLabel(cl.info.mine);g.font='700 16px '+font;const tw=g.measureText(t).width+16;g.fillStyle='#2f7d4f';g.beginPath();g.roundRect?g.roundRect(bx,ty+1,tw,24,12):g.rect(bx,ty+1,tw,24);g.fill();g.fillStyle='#fff';g.fillText(t,bx+7,ty+5);bx+=tw+6;}
     ty+=34;
     cl.lines.forEach(l=>{
       if(l.tag){g.font='700 '+(l.size-4)+'px '+font;const tw=l.indent-6;g.fillStyle=l.tagColor;g.fillRect(x+8,ty,tw,l.size+1);g.fillStyle='#fff';g.fillText(l.tag,x+8+(tw-g.measureText(l.tag).width)/2,ty+3);}
       g.font=(l.bold?'700 ':'')+l.size+'px '+font;g.fillStyle=l.color;g.fillText(l.t,x+8+(l.indent||0),ty);ty+=l.size+5;});
-    if(cl.sl.length){const sy=yy+h-8-cl.sl.length*20;g.strokeStyle='#d9dcd6';g.setLineDash([4,3]);g.beginPath();g.moveTo(x+6,sy-5);g.lineTo(x+w-6,sy-5);g.stroke();g.setLineDash([]);
-      g.font='15px '+font;g.fillStyle='#4b5563';cl.sl.forEach((l,i)=>g.fillText(l,x+8,sy+i*20));}
+    if(cl.sl.length){const sy=yy+h-8-ox-cl.sl.length*20;g.strokeStyle='#d9dcd6';g.setLineDash([4,3]);g.beginPath();g.moveTo(x+6,sy-5);g.lineTo(x+w-6-ox*2,sy-5);g.stroke();g.setLineDash([]);
+      g.font='15px '+font;g.fillStyle='#4b5563';cl.sl.forEach((l,i)=>g.fillText(l,x+8,sy+i*20));
+      if(cl.info.marks.length){const li=cl.sl.length-1;let mx=x+8+(cl.sl[li]?g.measureText(cl.sl[li]).width+8:0);const my=sy+li*20+8;
+        cl.info.marks.forEach(a=>{g.strokeStyle='#1f2421';g.lineWidth=1.3;g.beginPath();g.arc(mx+10,my,10,0,Math.PI*2);g.stroke();g.font='13px '+font;g.fillStyle='#1f2421';g.fillText(a,mx+10-g.measureText(a).width/2,my-7);mx+=26;});}}
   });
   g.strokeStyle='#cfd3cc';g.lineWidth=1;
   for(let r=0;r<rows;r++)for(let i=0;i<7;i++)g.strokeRect(cx[i]+.5,ry[r]+.5,cw[i],rowH[r]);
-  cells.filter(cl=>cl.info.mine).forEach(cl=>{g.strokeStyle='#2f7d4f';g.lineWidth=5;g.strokeRect(cx[cl.col]+4,ry[cl.row]+4,cw[cl.col]-8,rowH[cl.row]-8);});
+  cells.filter(cl=>cl.info.mine).forEach(cl=>{const x=cx[cl.col],yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
+    const rr=(o,r)=>{g.beginPath();g.roundRect?g.roundRect(x+o,yy+o,w-o*2,h-o*2,r):g.rect(x+o,yy+o,w-o*2,h-o*2);};
+    g.strokeStyle='#2f7d4f';g.lineWidth=5;rr(4,14);g.stroke();g.strokeStyle='#a9d5b8';g.lineWidth=1.5;rr(10,10);g.stroke();
+    g.fillStyle='#2f7d4f';g.beginPath();g.moveTo(x+w-34,yy+4);g.lineTo(x+w-4,yy+4);g.lineTo(x+w-4,yy+34);g.closePath();g.fill();});
   g.font='14px '+font;g.fillStyle='#8a918c';g.fillText('食堂メモ手帖で作成（この画像を「画像から取り込む」で選ぶと元に戻せます）',pad,H-pad-14);
   return c;
 }
@@ -834,6 +870,7 @@ async function initClaude(){
             else if(nm.startsWith('m'))db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
             cloudSent[nm]=JSON.stringify(v);});
           if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,PRESET);
+          fixMyName();
           cloud=d;cloudBase=base;lsSet(KEY,JSON.stringify(db));saveCloud();render();
         }
       }
