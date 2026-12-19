@@ -9,7 +9,7 @@
 <meta name="claude:search" content="食堂のアルバイトのシフト表とメニュー表の写真を読み取って、1か月分のメモカレンダーを作るページ。自分の出勤日が緑の枠で目立ち、日替わり定食や丼・麺のメニューと、ほかのメンバーの時間と担当が日ごとに並ぶ。月曜はじまりで、リスト表示もある。">
 <style>
 :root{
-  --bg:#f5f4ef; --surface:#fff; --text:#1f2421; --muted:#5f6862; --line:#d9dcd6; --soft:#eef1ec;
+  --bg:#f3f1ea; --surface:#fff; --text:#1f2421; --muted:#5a625c; --line:#e3e1d8; --soft:#f7f6f1; --staff:#2f3632;
   --me:#2f7d4f; --me-bg:#eaf5ee; --sat:#2563eb; --sun:#c2410c; --closed:#efefec; --warn:#b45309; --on:#fff;
   --font:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",system-ui,sans-serif;
 }
@@ -20,12 +20,16 @@ button,input,select,textarea{font:inherit;font-size:16px}
 button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:12px 10px 80px}
 header.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
-header.top h1{font-size:1.25rem;margin:0;flex:1 1 auto}
+header.top h1{font-size:1.2rem;margin:0;flex:1 1 auto;letter-spacing:.08em;font-weight:700}
+header.top h1 small{display:block;font-size:.72rem;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.mtitle{font-size:1.6rem;font-weight:700;letter-spacing:.04em;margin:4px 2px 10px}
+.mtitle span{font-size:1rem;color:var(--muted);font-weight:600;margin-right:6px}
 .month{display:flex;align-items:center;gap:6px}
-.month input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-.month button{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.month input{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.month button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--me)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600}
+.btn{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.btn:hover{border-color:#c9c6ba}
 .btn.primary{background:var(--me);border-color:var(--me);color:var(--on)}
 .btn.small{padding:6px 10px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
@@ -34,15 +38,15 @@ header.top h1{font-size:1.25rem;margin:0;flex:1 1 auto}
 .banner[hidden]{display:none}
 
 /* calendar */
-.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1.15fr)) repeat(2,minmax(0,.7fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--surface)}
-.dow{font-size:.75rem;font-weight:700;text-align:center;padding:4px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1.15fr)) repeat(2,minmax(0,.7fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--surface);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(40,50,40,.07)}
+.dow{font-size:.72rem;font-weight:700;text-align:center;padding:7px 0;letter-spacing:.1em;color:var(--muted);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft)}
 .dow.sat{color:var(--sat)} .dow.sun{color:var(--sun)}
 .day{position:relative;min-height:128px;padding:4px 5px 5px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px;cursor:pointer;background:var(--surface);text-align:left;font-size:.8rem}
 .day:hover{background:#fafbf8}
-.day.out{background:#f7f7f4;cursor:default;color:#bbb}
+.day.out{background:var(--soft);cursor:default;color:#bbb}
 .day.closed{background:var(--closed)}
-.day.me{background:linear-gradient(160deg,#dff1e5 0%,#f4fbf6 70%);box-shadow:inset 0 0 0 3px var(--me),inset 0 0 0 6px #fff,inset 0 0 0 7px #a9d5b8;border-radius:12px}
-.day.me::after{content:"";position:absolute;top:0;right:0;width:0;height:0;border-top:22px solid var(--me);border-left:22px solid transparent;border-top-right-radius:12px}
+.day.me{box-shadow:inset 0 0 0 2.5px var(--me)}
+.day.me .num{color:var(--me)}
 .day .num{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:6px}
 .day.sat .num{color:var(--sat)} .day.sun .num{color:var(--sun)}
 .mybadge{font-size:.74rem;font-weight:700;background:var(--me);color:var(--on);border-radius:999px;padding:1px 8px;white-space:nowrap;box-shadow:0 1px 3px rgba(47,125,79,.35)}
@@ -50,7 +54,7 @@ header.top h1{font-size:1.25rem;margin:0;flex:1 1 auto}
 .menu .tag{display:inline-block;font-size:.66rem;font-weight:700;border-radius:4px;padding:0 4px;margin-right:4px;color:#fff;vertical-align:1px;line-height:1.5}
 .tag.t-daily{background:#2f7d4f} .tag.t-don{background:#c2410c} .tag.t-men{background:#2563eb}
 .memo{font-size:.78rem;color:#7c3aed;font-weight:600}
-.staff{margin-top:auto;font-size:.72rem;color:var(--muted);line-height:1.35;border-top:1px dashed var(--line);padding-top:2px}
+.staff{margin-top:auto;font-size:.72rem;color:var(--staff);line-height:1.35;border-top:1px dashed var(--line);padding-top:2px}
 .staff b{color:var(--me)}
 .staff .marks{white-space:nowrap;margin-left:4px}
 .mark{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;border:1px solid currentColor;border-radius:50%;font-size:.7rem;margin-left:2px;color:var(--text)}
@@ -59,8 +63,8 @@ header.top h1{font-size:1.25rem;margin:0;flex:1 1 auto}
 
 /* list view */
 .list{display:flex;flex-direction:column;gap:8px}
-.list .day{min-height:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.list .day.me{border:none}
+.list .day{min-height:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.list .day.me{border-color:transparent}
 .list .day .num{font-size:1rem}
 .list .menu{font-size:.95rem}
 .list .staff{font-size:.85rem}
@@ -352,6 +356,7 @@ function render(){
   const list=db.settings.view==='list';
   $('toggleView').textContent=list?'カレンダー表示':'リスト表示';
   const view=$('view');view.textContent='';
+  const mt=el('div','mtitle');mt.appendChild(el('span','',y+'年'));mt.appendChild(document.createTextNode(m+'月'));view.appendChild(mt);
   const box=el('div',list?'list':'cal');
   if(!list){['月','火','水','木','金','土','日'].forEach((n,i)=>box.appendChild(el('div','dow'+(i===5?' sat':i===6?' sun':''),n)));}
   const days=new Date(y,m,0).getDate();
@@ -698,7 +703,7 @@ function drawCalendar(){
   const cells=[];
   for(let d=1;d<=days;d++){
     const idx=lead+d-1,col=idx%7,row=Math.floor(idx/7);
-    const info=dayInfo(mo,d);const w=cw[col]-14-(info.mine?16:0);const closed=isClosed(info.menu,y,m,d);const lines=[];
+    const info=dayInfo(mo,d);const w=cw[col]-14-(info.mine?4:0);const closed=isClosed(info.menu,y,m,d);const lines=[];
     const add=(t,size,color,bold,tag,tagColor)=>{meas.font=(bold?'700 ':'')+size+'px '+font;const tw=tag?size*tag.length*0.95+12:0;
       wrapText(meas,t,w-tw).forEach((l,i)=>lines.push({t:l,size,color,bold,tag:i===0?tag:'',tagColor,indent:tw}));};
     if(info.memo)add(info.memo,17,'#7c3aed',true);
@@ -713,7 +718,7 @@ function drawCalendar(){
     // 印（村・宇）は最後の行の後ろに。入らなければ次の行へ
     const mkW=info.marks.length*26;
     if(mkW){meas.font='15px '+font;const last=sl.length?meas.measureText(sl[sl.length-1]).width+8:0;if(!sl.length||last+mkW>w)sl.push('');}
-    const h=34+lines.reduce((a,l)=>a+l.size+5,0)+(sl.length?10+sl.length*20:0)+8+(info.mine?12:0);
+    const h=34+lines.reduce((a,l)=>a+l.size+5,0)+(sl.length?10+sl.length*20:0)+8;
     cells.push({d,col,row,info,closed,lines,sl,h,w:new Date(y,m-1,d).getDay()});
   }
   const rowH=[];for(let r=0;r<rows;r++)rowH[r]=Math.max(150,...cells.filter(c=>c.row===r).map(c=>c.h));
@@ -727,27 +732,25 @@ function drawCalendar(){
   for(let r=0;r<rows;r++)for(let i=0;i<7;i++){g.fillStyle='#f7f7f4';g.fillRect(cx[i],ry[r],cw[i],rowH[r]);}
   cells.forEach(cl=>{
     let x=cx[cl.col];const yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
-    if(cl.info.mine){const gr=g.createLinearGradient(x,yy,x+w,yy+h);gr.addColorStop(0,'#dff1e5');gr.addColorStop(.7,'#f4fbf6');g.fillStyle=gr;}else g.fillStyle=cl.closed?'#efefec':'#ffffff';
+    g.fillStyle=cl.closed?'#efefec':'#ffffff';
     g.fillRect(x,yy,w,h);
-    const ox=cl.info.mine?8:0;x+=ox; // 自分の日は枠の内側に寄せる
-    let ty=yy+8+ox/2;
-    g.font='700 22px '+font;g.fillStyle=cl.w===6?'#2563eb':cl.w===0?'#c2410c':'#1f2421';g.fillText(String(cl.d),x+8,ty);
+    const ox=cl.info.mine?2:0;x+=ox;
+    let ty=yy+8;
+    g.font='700 22px '+font;g.fillStyle=cl.info.mine?'#2f7d4f':cl.w===6?'#2563eb':cl.w===0?'#c2410c':'#1f2421';g.fillText(String(cl.d),x+8,ty);
     let bx=x+8+g.measureText(String(cl.d)).width+8;
     ty+=34;
     cl.lines.forEach(l=>{
       if(l.tag){g.font='700 '+(l.size-4)+'px '+font;const tw=l.indent-6;g.fillStyle=l.tagColor;g.fillRect(x+8,ty,tw,l.size+1);g.fillStyle='#fff';g.fillText(l.tag,x+8+(tw-g.measureText(l.tag).width)/2,ty+3);}
       g.font=(l.bold?'700 ':'')+l.size+'px '+font;g.fillStyle=l.color;g.fillText(l.t,x+8+(l.indent||0),ty);ty+=l.size+5;});
     if(cl.sl.length){const sy=yy+h-8-ox-cl.sl.length*20;g.strokeStyle='#d9dcd6';g.setLineDash([4,3]);g.beginPath();g.moveTo(x+6,sy-5);g.lineTo(x+w-6-ox*2,sy-5);g.stroke();g.setLineDash([]);
-      g.font='15px '+font;g.fillStyle='#4b5563';cl.sl.forEach((l,i)=>g.fillText(l,x+8,sy+i*20));
+      g.font='15px '+font;g.fillStyle='#2f3632';cl.sl.forEach((l,i)=>g.fillText(l,x+8,sy+i*20));
       if(cl.info.marks.length){const li=cl.sl.length-1;let mx=x+8+(cl.sl[li]?g.measureText(cl.sl[li]).width+8:0);const my=sy+li*20+8;
         cl.info.marks.forEach(a=>{g.strokeStyle='#1f2421';g.lineWidth=1.3;g.beginPath();g.arc(mx+10,my,10,0,Math.PI*2);g.stroke();g.font='13px '+font;g.fillStyle='#1f2421';g.fillText(a,mx+10-g.measureText(a).width/2,my-7);mx+=26;});}}
   });
   g.strokeStyle='#cfd3cc';g.lineWidth=1;
   for(let r=0;r<rows;r++)for(let i=0;i<7;i++)g.strokeRect(cx[i]+.5,ry[r]+.5,cw[i],rowH[r]);
   cells.filter(cl=>cl.info.mine).forEach(cl=>{const x=cx[cl.col],yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
-    const rr=(o,r)=>{g.beginPath();g.roundRect?g.roundRect(x+o,yy+o,w-o*2,h-o*2,r):g.rect(x+o,yy+o,w-o*2,h-o*2);};
-    g.strokeStyle='#2f7d4f';g.lineWidth=5;rr(4,14);g.stroke();g.strokeStyle='#a9d5b8';g.lineWidth=1.5;rr(10,10);g.stroke();
-    g.fillStyle='#2f7d4f';g.beginPath();g.moveTo(x+w-34,yy+4);g.lineTo(x+w-4,yy+4);g.lineTo(x+w-4,yy+34);g.closePath();g.fill();});
+    g.strokeStyle='#2f7d4f';g.lineWidth=4;g.strokeRect(x+2.5,yy+2.5,w-4,h-4);});
   g.font='14px '+font;g.fillStyle='#8a918c';g.fillText('食堂メモ手帖で作成（この画像を「画像から取り込む」で選ぶと元に戻せます）',pad,H-pad-14);
   return c;
 }
