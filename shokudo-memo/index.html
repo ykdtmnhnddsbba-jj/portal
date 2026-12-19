@@ -88,6 +88,8 @@ table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 4px;text-a
 table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .x{border:none;background:none;font-size:1.2rem;color:var(--muted);padding:4px 8px}
 .drop{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px dashed #b9c2b9;border-radius:10px;background:#fbfcfa}
+.drop .pick{display:flex;gap:8px;flex-wrap:wrap}
+.drop .pick .btn{display:inline-flex;align-items:center;gap:4px}
 .drop img{max-width:100%;max-height:160px;object-fit:contain;border-radius:6px;align-self:flex-start}
 .status{font-size:.9rem;white-space:pre-wrap}
 .status.err{color:#b42318}
@@ -143,12 +145,12 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
     <p class="note" id="readNoKey" hidden>写真の読み取りには Google の Gemini APIキー（無料）が必要です。先に「設定」で入れてください。キーがなくても、日付をタップして手で入力できます。</p>
     <div class="drop">
       <b>シフト表の写真</b>
-      <input type="file" accept="image/*" id="fileShift">
+      <div class="pick"><label class="btn small">📷 カメラで撮る<input type="file" accept="image/*" capture="environment" id="camShift" hidden></label><label class="btn small">🖼 写真を選ぶ<input type="file" accept="image/*" id="fileShift" hidden></label></div>
       <img id="imgShift" alt="" hidden>
     </div>
     <div class="drop">
       <b>メニュー表の写真</b>
-      <input type="file" accept="image/*" id="fileMenu">
+      <div class="pick"><label class="btn small">📷 カメラで撮る<input type="file" accept="image/*" capture="environment" id="camMenu" hidden></label><label class="btn small">🖼 写真を選ぶ<input type="file" accept="image/*" id="fileMenu" hidden></label></div>
       <img id="imgMenu" alt="" hidden>
     </div>
     <p class="note">どちらか片方だけでも読み取れます。読み取った内容はそのままカレンダーに入ります。まちがいは日付をタップして直せます。</p>
@@ -572,8 +574,8 @@ function splitCanvas(c){
     o.getContext('2d').drawImage(c,wide?-off:0,wide?0:-off);return o;});
 }
 const blobOf=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
-$('fileShift').addEventListener('change',async e=>{const f=e.target.files[0];imgs.shift=f?await prepImage(f,$('imgShift')):null;});
-$('fileMenu').addEventListener('change',async e=>{const f=e.target.files[0];imgs.menu=f?await prepImage(f,$('imgMenu')):null;});
+// カメラで撮っても、写真を選んでも同じように読み込む
+[['Shift','shift'],['Menu','menu']].forEach(([K,k])=>['file','cam'].forEach(p=>$(p+K).addEventListener('change',async e=>{const f=e.target.files[0];if(f)imgs[k]=await prepImage(f,$('img'+K));e.target.value='';})));
 // AI の答えが {"result":{...}} のように包まれていたら中身を取り出す
 function unwrap(v){
   if(!v||typeof v!=='object')return v;
@@ -626,7 +628,7 @@ $('openRead').addEventListener('click',()=>{
   $('readDlg').showModal();
 });
 $('doRead').addEventListener('click',async()=>{
-  if(!imgs.shift&&!imgs.menu){$('readStatus').textContent='写真を選んでください。';return;}
+  if(!imgs.shift&&!imgs.menu){$('readStatus').textContent='写真を撮るか、選んでください。';return;}
   const st=$('readStatus');st.className='status';st.textContent=claudeSample?'Claude が読み取り中…（1〜2分かかることがあります。はじめての時は「許可」を聞かれます）':'読み取り中…（1枚20秒くらいかかります）';
   $('doRead').disabled=true;
   const res={};
