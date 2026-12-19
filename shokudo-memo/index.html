@@ -230,7 +230,7 @@ function lsSet(k,v){try{if(LS)LS.setItem(k,v);}catch(e){}}
 /* アーティファクト版の初期設定（GitHub 版では null。claude.ai に置くときだけ中身を入れる） */
 const PRESET=null;
 let db=load();
-if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,PRESET);
+if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,JSON.parse(JSON.stringify(PRESET)));
 /* claude.ai のアーティファクトで開いたときだけ使う: sample（Claude で読み取り）、db（Pro 以上で端末をまたいで保存） */
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 let claudeSample=null,cloud=null,cloudBase='',cloudSent={};
@@ -282,7 +282,9 @@ function pruneMembers(){
 // 自分の名前が1字ちがいで読まれていたら（例: 岩間→岩岡）、その月に自分がいない場合に限り自分の名前に直す
 function fixMyName(){
   const me=(db.settings.me||'').trim();if(!me)return false;let changed=false;
-  const known=new Set(db.settings.members.filter(mb=>!mb.auto&&mb.name!==me).map(mb=>mb.name));
+  // 最初から入っているメンバー（PRESET）だけを「本物の名前」とみなす。読み間違いで足された名前（例: 岩岡）は直す対象
+  const base=PRESET?PRESET.members:db.settings.members.filter(mb=>!mb.auto);
+  const known=new Set(base.map(mb=>mb.name).filter(n=>n!==me));
   Object.values(db.months).forEach(mo=>{
     const names=new Set();Object.values(mo.shifts||{}).forEach(l=>(l||[]).forEach(x=>x&&names.add(x.name)));
     if(names.has(me))return;
@@ -363,7 +365,6 @@ function render(){
     const cell=el('div','day'+(w===6?' sat':w===0?' sun':'')+(closed?' closed':'')+(info.mine?' me':''));
     cell.tabIndex=0;cell.setAttribute('role','button');
     const num=el('div','num',list?(m+'/'+d+'（'+DOW[w]+'）'):String(d));
-    if(info.mine){num.appendChild(el('span','mybadge',myLabel(info.mine)));}
     cell.appendChild(num);
     if(info.memo)cell.appendChild(el('div','memo',info.memo));
     if(info.menu.daily||info.menu.don||info.menu.men||info.menu.closed)hasAny=true;
@@ -732,7 +733,6 @@ function drawCalendar(){
     let ty=yy+8+ox/2;
     g.font='700 22px '+font;g.fillStyle=cl.w===6?'#2563eb':cl.w===0?'#c2410c':'#1f2421';g.fillText(String(cl.d),x+8,ty);
     let bx=x+8+g.measureText(String(cl.d)).width+8;
-    if(cl.info.mine){const t=myLabel(cl.info.mine);g.font='700 16px '+font;const tw=g.measureText(t).width+16;g.fillStyle='#2f7d4f';g.beginPath();g.roundRect?g.roundRect(bx,ty+1,tw,24,12):g.rect(bx,ty+1,tw,24);g.fill();g.fillStyle='#fff';g.fillText(t,bx+7,ty+5);bx+=tw+6;}
     ty+=34;
     cl.lines.forEach(l=>{
       if(l.tag){g.font='700 '+(l.size-4)+'px '+font;const tw=l.indent-6;g.fillStyle=l.tagColor;g.fillRect(x+8,ty,tw,l.size+1);g.fillStyle='#fff';g.fillText(l.tag,x+8+(tw-g.measureText(l.tag).width)/2,ty+3);}
@@ -869,8 +869,8 @@ async function initClaude(){
             else if(nm.startsWith('m')&&!db.months[nm.slice(1)])db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
             else if(nm.startsWith('m'))db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
             cloudSent[nm]=JSON.stringify(v);});
-          if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,PRESET);
-          fixMyName();
+          if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,JSON.parse(JSON.stringify(PRESET)));
+          fixMyName();pruneMembers();
           cloud=d;cloudBase=base;lsSet(KEY,JSON.stringify(db));saveCloud();render();
         }
       }
