@@ -19,6 +19,8 @@
 - 読み取った内容は、反映する前に一覧で確認できる。自信がないマスは「要確認」
 
 ## 保存
+- 「画像で保存」: その月のカレンダーを PNG で保存。PNG の tEXt チャンク `shokudo-memo` に、その月のデータと設定（deflate-raw → base64url、APIキーなし）を入れる。アーティファクトでは downloads 機能で保存
+- 「画像から取り込む」: tEXt チャンクがあればそのまま復元。無い画像（写真アプリで変換された等）は AI でカレンダーを読み取って戻す（略称→名前はメンバー設定で引く）
 - localStorage `shokudo.v1`（`settings` と `months['YYYY-MM']` = `{menu:{日:{closed,daily,don,men}}, shifts:{日:[{name,time,role,text}]}, memo:{日:''}}`）
 - 設定の「保存データを書き出す／読み込む」で JSON のバックアップ（APIキーは書き出さない）
 - 「設定の共有リンク」= `#setup=<設定JSONを deflate-raw → base64url>`。開いた端末に名前・メンバー・表示の設定が入る。ハッシュはサーバーに送られない

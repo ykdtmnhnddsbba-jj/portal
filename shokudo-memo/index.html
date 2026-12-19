@@ -116,13 +116,15 @@ table.t input,table.t select{width:100%;padding:6px;border:1px solid var(--line)
   </header>
   <div class="tools">
     <button type="button" class="btn primary" id="openRead">📷 写真から読み取る</button>
+    <button type="button" class="btn" id="saveImg">🖼 画像で保存</button>
+    <label class="btn" id="loadImgLbl" style="display:inline-flex;align-items:center">画像から取り込む<input type="file" accept="image/*" id="loadImg" hidden></label>
     <button type="button" class="btn" id="toggleView">リスト表示</button>
     <button type="button" class="btn" id="print">印刷</button>
     <button type="button" class="btn" id="openSettings">設定</button>
   </div>
   <div class="banner" id="banner" hidden></div>
   <div id="view"></div>
-  <p class="note noprint">日付をタップすると、その日の内容を直したりメモを足したりできます。入力した内容はこの端末（ブラウザ）に保存されます。</p>
+  <p class="note noprint" id="footNote">日付をタップすると、その日の内容を直したりメモを足したりできます。「画像で保存」した画像には中身のデータも入っていて、「画像から取り込む」でそのまま元に戻せます。</p>
 </div>
 
 <!-- 読み取り -->
@@ -647,6 +649,151 @@ $('applyRead').addEventListener('click',()=>{
   pending=null;
 });
 
+/* ===== 画像で保存・画像から取り込む =====
+   カレンダーを canvas に描いて PNG にする。PNG の tEXt チャンク "shokudo-memo" に、その月のデータ（deflate-raw → base64url）を入れておくので、
+   保存した画像を「画像から取り込む」で選ぶとそのまま元に戻る。チャンクが消えた画像（写真アプリで変換された等）は Claude に読ませて戻す。 */
+const IMG_KEY='shokudo-memo';
+function wrapText(ctx,text,maxW){
+  const out=[];let line='';
+  for(const ch of String(text)){ if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch;} else line+=ch; }
+  if(line)out.push(line);return out;
+}
+function drawCalendar(){
+  const k=curKey();const {y,m}=parseKey(k);const mo=getMonth(k);
+  const W=1600,pad=24,head=70,dowH=34;
+  const colW=[0,1,2,3,4].map(()=>1.15).concat([.7,.7]);const tot=colW.reduce((a,b)=>a+b,0);
+  const cw=colW.map(w=>(W-pad*2)*w/tot);const cx=[];cw.reduce((x,w,i)=>(cx[i]=x,x+w),pad);
+  const days=new Date(y,m,0).getDate();const lead=(new Date(y,m-1,1).getDay()+6)%7;const rows=Math.ceil((lead+days)/7);
+  const font='"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif';
+  const meas=document.createElement('canvas').getContext('2d');
+  // 1マスの中身を先に組み立てて、行ごとの高さを決める
+  const cells=[];
+  for(let d=1;d<=days;d++){
+    const idx=lead+d-1,col=idx%7,row=Math.floor(idx/7);const w=cw[col]-14;
+    const info=dayInfo(mo,d);const closed=isClosed(info.menu,y,m,d);const lines=[];
+    const add=(t,size,color,bold)=>{meas.font=(bold?'700 ':'')+size+'px '+font;wrapText(meas,t,w).forEach(l=>lines.push({t:l,size,color,bold}));};
+    if(info.memo)add(info.memo,17,'#7c3aed',true);
+    if(closed){if(info.menu.closed)add('お休み',16,'#6b7280');}
+    else{
+      if(info.menu.daily)add(info.menu.daily,19,'#1f2421');
+      if(db.settings.weekFull&&isWeekFirst(mo,y,m,d)){if(info.menu.don)add('丼 '+info.menu.don,16,'#4b5563');if(info.menu.men)add('麺 '+info.menu.men,16,'#4b5563');}
+    }
+    const all=info.others.map(p=>({p,me:false}));if(info.mine)all.push({p:info.mine,me:true});
+    all.sort((a,b)=>timeMinutes(a.p.time)-timeMinutes(b.p.time));
+    const staff=all.map(({p,me})=>me?shortTime(p.time)+shortRole(p.role):p.abbr+(db.settings.showTimes?shortTime(p.time):'')+shortRole(p.role)).join('、');
+    const sl=[];if(staff){meas.font='15px '+font;wrapText(meas,staff,w).forEach(l=>sl.push(l));}
+    const h=34+lines.reduce((a,l)=>a+l.size+5,0)+(sl.length?10+sl.length*20:0)+8;
+    cells.push({d,col,row,info,closed,lines,sl,h,w:new Date(y,m-1,d).getDay()});
+  }
+  const rowH=[];for(let r=0;r<rows;r++)rowH[r]=Math.max(150,...cells.filter(c=>c.row===r).map(c=>c.h));
+  const ry=[];rowH.reduce((yy,h,i)=>(ry[i]=yy,yy+h),pad+head+dowH);
+  const H=ry[rows-1]+rowH[rows-1]+pad+30;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.textBaseline='top';
+  g.fillStyle='#1f2421';g.font='700 34px '+font;g.fillText(y+'年'+m+'月 食堂メモ',pad,pad+8);
+  if(db.settings.me){g.font='18px '+font;g.fillStyle='#2f7d4f';g.fillText('■ 緑の枠＝'+db.settings.me+'さんの出勤日',pad+360,pad+20);}
+  ['月','火','水','木','金','土','日'].forEach((n,i)=>{g.fillStyle='#eef1ec';g.fillRect(cx[i],pad+head,cw[i],dowH);g.fillStyle=i===5?'#2563eb':i===6?'#c2410c':'#1f2421';g.font='700 17px '+font;g.fillText(n,cx[i]+cw[i]/2-8,pad+head+8);});
+  for(let r=0;r<rows;r++)for(let i=0;i<7;i++){g.fillStyle='#f7f7f4';g.fillRect(cx[i],ry[r],cw[i],rowH[r]);}
+  cells.forEach(cl=>{
+    const x=cx[cl.col],yy=ry[cl.row],w=cw[cl.col],h=rowH[cl.row];
+    g.fillStyle=cl.info.mine?'#eaf5ee':cl.closed?'#efefec':'#ffffff';g.fillRect(x,yy,w,h);
+    let ty=yy+8;
+    g.font='700 22px '+font;g.fillStyle=cl.w===6?'#2563eb':cl.w===0?'#c2410c':'#1f2421';g.fillText(String(cl.d),x+8,ty);
+    let bx=x+8+g.measureText(String(cl.d)).width+8;
+    if(cl.info.mine){const t=[shortTime(cl.info.mine.time),cl.info.mine.role].filter(Boolean).join(' ')||'出勤';g.font='700 16px '+font;const tw=g.measureText(t).width+14;g.fillStyle='#2f7d4f';g.beginPath();g.roundRect?g.roundRect(bx,ty+1,tw,24,6):g.rect(bx,ty+1,tw,24);g.fill();g.fillStyle='#fff';g.fillText(t,bx+7,ty+5);bx+=tw+6;}
+    cl.info.marks.forEach(a=>{g.strokeStyle='#1f2421';g.lineWidth=1.5;g.beginPath();g.arc(bx+12,ty+13,11,0,Math.PI*2);g.stroke();g.font='14px '+font;g.fillStyle='#1f2421';g.fillText(a,bx+12-g.measureText(a).width/2,ty+6);bx+=28;});
+    ty+=34;
+    cl.lines.forEach(l=>{g.font=(l.bold?'700 ':'')+l.size+'px '+font;g.fillStyle=l.color;g.fillText(l.t,x+8,ty);ty+=l.size+5;});
+    if(cl.sl.length){const sy=yy+h-8-cl.sl.length*20;g.strokeStyle='#d9dcd6';g.setLineDash([4,3]);g.beginPath();g.moveTo(x+6,sy-5);g.lineTo(x+w-6,sy-5);g.stroke();g.setLineDash([]);
+      g.font='15px '+font;g.fillStyle='#4b5563';cl.sl.forEach((l,i)=>g.fillText(l,x+8,sy+i*20));}
+  });
+  g.strokeStyle='#cfd3cc';g.lineWidth=1;
+  for(let r=0;r<rows;r++)for(let i=0;i<7;i++)g.strokeRect(cx[i]+.5,ry[r]+.5,cw[i],rowH[r]);
+  cells.filter(cl=>cl.info.mine).forEach(cl=>{g.strokeStyle='#2f7d4f';g.lineWidth=5;g.strokeRect(cx[cl.col]+4,ry[cl.row]+4,cw[cl.col]-8,rowH[cl.row]-8);});
+  g.font='14px '+font;g.fillStyle='#8a918c';g.fillText('食堂メモ手帖で作成（この画像を「画像から取り込む」で選ぶと元に戻せます）',pad,H-pad-14);
+  return c;
+}
+// --- PNG の tEXt チャンク ---
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=CRC_T[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function pngAddText(buf,keyword,text){
+  const src=new Uint8Array(buf);const enc=new TextEncoder();
+  const data=new Uint8Array([...enc.encode(keyword),0,...enc.encode(text)]);
+  const type=enc.encode('tEXt');const chunk=new Uint8Array(12+data.length);const dv=new DataView(chunk.buffer);
+  dv.setUint32(0,data.length);chunk.set(type,4);chunk.set(data,8);dv.setUint32(8+data.length,crc32(new Uint8Array([...type,...data])));
+  const at=8+25; // PNG署名(8) + IHDR(25) の直後に入れる
+  const out=new Uint8Array(src.length+chunk.length);out.set(src.subarray(0,at),0);out.set(chunk,at);out.set(src.subarray(at),at+chunk.length);
+  return out;
+}
+function pngGetText(buf,keyword){
+  const b=new Uint8Array(buf);if(b.length<8||b[0]!==0x89||b[1]!==0x50)return null;
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);const dec=new TextDecoder();let p=8;
+  while(p+8<=b.length){const len=dv.getUint32(p);const type=dec.decode(b.subarray(p+4,p+8));
+    if(type==='tEXt'){const d=b.subarray(p+8,p+8+len);const z=d.indexOf(0);if(z>0&&dec.decode(d.subarray(0,z))===keyword)return dec.decode(d.subarray(z+1));}
+    if(type==='IEND')break;p+=12+len;}
+  return null;
+}
+let downloadsCap=null;
+async function saveImage(){
+  const btn=$('saveImg');btn.disabled=true;
+  try{
+    const k=curKey();const c=drawCalendar();
+    const payload=await packB64(JSON.stringify({v:1,key:k,month:getMonth(k),settings:{...db.settings,key:''}}));
+    const png=await new Promise(r=>c.toBlob(r,'image/png'));
+    const bytes=pngAddText(await png.arrayBuffer(),IMG_KEY,payload);
+    const {y,m}=parseKey(k);const name='食堂メモ_'+y+'年'+m+'月.png';
+    if(IN_CLAUDE){
+      if(!downloadsCap){alertBanner('この画面では画像を保存できません。');return;}
+      try{await downloadsCap.save({filename:name,data:new Blob([bytes])});alertBanner('画像を保存しました。次に開いたときは「画像から取り込む」でこの画像を選ぶと元に戻ります。');}
+      catch(e){if(e&&e.code!=='declined')alertBanner('画像を保存できませんでした（'+(e&&e.code||e)+'）');}
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+      alertBanner('画像を保存しました。「画像から取り込む」でこの画像を選ぶと元に戻ります。');
+    }
+  }finally{btn.disabled=false;}
+}
+$('saveImg').addEventListener('click',saveImage);
+const PROMPT_CAL=`この画像は、食堂のアルバイト用に作った1か月分のメモカレンダーです（月曜はじまり）。日付ごとに書いてある内容を読み取り、JSONだけを返してください。
+- 題名から年と月を読む
+- 各マス: 日付の数字、緑のバッジ（自分のシフト「時間 担当」。例「9 洗い」「10 サブ」）、○で囲んだ1文字（印）、紫の文字（メモ）、メニュー（1行目=日替定食、「丼」で始まる行=丼、「麺」で始まる行=麺）、「お休み」、点線の下の行（ほかの人のシフト。「北8サブ」のように 略称1文字＋時間＋担当 が「、」区切り。時間の「9:30」はそのまま）
+- 緑の枠のマスの点線の下には自分の分も「9洗」のように略称なしで入っているが、それは入れない
+- 読めない所は推測せず空にする
+形式: {"year":2026,"month":12,"days":[{"day":3,"closed":false,"daily":"","don":"","men":"","memo":"","mine":{"time":"9","role":"洗い"},"marks":["宇"],"others":[{"abbr":"北","time":"8","role":"サブ"}]}]}`;
+function roleFull(r){r=String(r||'').trim();return r==='洗'?'洗い':r;}
+async function loadImage(file){
+  const buf=await file.arrayBuffer();
+  const txt=pngGetText(buf,IMG_KEY);
+  if(txt){
+    const v=JSON.parse(await unpackB64(txt));
+    if(!v||!v.key||!v.month)throw new Error('データの形がちがいます');
+    db.months[v.key]=v.month;
+    if(v.settings&&!db.settings.members.length){const key=db.settings.key;db.settings=Object.assign({},DEFAULT_SETTINGS,v.settings);db.settings.key=key;}
+    save();$('month').value=v.key;lsSet('shokudo.lastMonth',v.key);render();
+    alertBanner(parseKey(v.key).m+'月の内容を画像から元に戻しました。');return;
+  }
+  if(!claudeSample&&!db.settings.key){alertBanner('この画像にはデータが入っていませんでした。「画像で保存」で保存した画像を選んでください。');return;}
+  alertBanner('この画像にはデータが入っていなかったので、AI で読み取っています…（1〜2分）');
+  const cv=await prepImage(file,new Image());
+  const r=await readWithAI(PROMPT_CAL,cv);
+  const k=targetKey(r);const mo=getMonth(k);
+  const byAbbr={};db.settings.members.forEach(mb=>{if(mb.abbr&&!byAbbr[mb.abbr])byAbbr[mb.abbr]=mb;});
+  (r.days||[]).forEach(dd=>{const d=Number(dd.day);if(!d)return;
+    mo.menu[d]={closed:!!dd.closed,daily:dd.daily||'',don:dd.don||'',men:dd.men||''};
+    if(dd.memo)mo.memo[d]=dd.memo;
+    const list=[];
+    if(dd.mine&&db.settings.me)list.push({name:db.settings.me,time:normTime(dd.mine.time),role:roleFull(dd.mine.role)});
+    (dd.others||[]).forEach(o=>{const mb=byAbbr[o.abbr];list.push({name:mb?mb.name:String(o.abbr||'?'),time:normTime(o.time),role:roleFull(o.role)});});
+    (dd.marks||[]).forEach(a=>{const mb=byAbbr[a];if(mb)list.push({name:mb.name,time:'',role:'',text:mb.markText||'印'});});
+    if(list.length)mo.shifts[d]=list;
+  });
+  save();$('month').value=k;lsSet('shokudo.lastMonth',k);render();
+  alertBanner(parseKey(k).m+'月の内容を画像から読み取りました。まちがいがあれば日付をタップして直してください。');
+}
+$('loadImg').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{await loadImage(f);}catch(err){alertBanner('画像から取り込めませんでした: '+aiError(err));}
+});
+
 /* ===== 月の切り替えなど ===== */
 function shiftMonth(n){const {y,m}=parseKey(curKey());const d=new Date(y,m-1+n,1);$('month').value=monthKey(d.getFullYear(),d.getMonth()+1);lsSet('shokudo.lastMonth',$('month').value);render();}
 $('prev').addEventListener('click',()=>shiftMonth(-1));
@@ -665,6 +812,8 @@ $('print').addEventListener('click',()=>{const v=db.settings.view;if(v==='list')
   if(IN_CLAUDE)initClaude();
 })();
 async function initClaude(){
+  try{downloadsCap=await window.claude.use('downloads');}catch(e){}
+  if(!downloadsCap)$('saveImg').hidden=true;
   try{
     const sm=await window.claude.use('sample');
     if(sm){const lim=await sm.limits().catch(()=>null);if(lim&&lim.images)claudeSample=sm;}
