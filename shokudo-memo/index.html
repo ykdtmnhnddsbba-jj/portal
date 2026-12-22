@@ -272,6 +272,8 @@ function normTime(t){
   if(!t)return '';
   let m=t.match(/^(\d{1,2}):(\d{2})$/);
   if(m)return Number(m[1])+':'+m[2];
+  m=t.match(/^(\d{1,2})[.．・](\d)$/); // 9.5→9:30、7.5→7:30、8.0→8:00
+  if(m){const h=Number(m[1]);if(h>=5&&h<=20&&(m[2]==='5'||m[2]==='0'))return h+(m[2]==='5'?':30':':00');}
   m=t.match(/^(\d{1,2})(?:時)?(半)?$/);
   if(m){const h=Number(m[1]);if(m[2])return h+':30';
     if(/^[1-9]5$/.test(t)&&h!==15)return t[0]+':30'; // 95→9:30, 75→7:30
@@ -281,6 +283,30 @@ function normTime(t){
 function timeMinutes(t){const n=normTime(t);if(!n)return 9999;const [h,mi]=n.split(':').map(Number);return h*60+mi;}
 function shortTime(t){const n=normTime(t);if(!n)return '';return n.endsWith(':00')?n.slice(0,-3):n;}
 function shortRole(r){r=String(r||'').trim();if(/洗/.test(r))return '洗';return r;}
+/* 時間と担当を分ける。「9.5 サブ」「95サブ」のように担当の頭に時間が入っていても、時間の欄に移す */
+function splitTimeRole(top,bottom){
+  const all=[top,bottom].map(x=>String(x==null?'':x).trim()).filter(Boolean).join(' ');
+  const m=all.match(/^(\d{1,2}(?:[:：.．・]\d{1,2})?(?:時)?半?)\s*(.*)$/);
+  if(m){const t=normTime(m[1]);if(t)return {time:t,role:m[2].trim()};}
+  return {time:'',role:'',text:all};
+}
+/* シフト表に実在しない名前（読みまちがいで出てくるもの）。シフトからもメンバーからも消す */
+function dropNames(){return new Set([...(PRESET&&PRESET.drop||[]),...(db.settings.drop||[])]);}
+/* 保存済みデータの手入れ: 消す名前を取りのぞき、時間が担当側に入っている分を直す */
+function repairData(){
+  const drop=dropNames();let changed=false;
+  if(drop.size){const n=db.settings.members.length;db.settings.members=db.settings.members.filter(mb=>!drop.has(mb.name));if(n!==db.settings.members.length)changed=true;}
+  Object.values(db.months).forEach(mo=>Object.keys(mo.shifts||{}).forEach(d=>{
+    const l=(mo.shifts[d]||[]).filter(x=>x&&!drop.has(x.name));if(l.length!==(mo.shifts[d]||[]).length)changed=true;
+    l.forEach(x=>{
+      if(normTime(x.time)){if(x.time!==normTime(x.time)){x.time=normTime(x.time);changed=true;}return;}
+      const st=splitTimeRole(x.time,[x.role,x.text].filter(Boolean).join(' '));
+      if(st.time){x.time=st.time;x.role=st.role;delete x.text;changed=true;}
+    });
+    mo.shifts[d]=l;
+  }));
+  return changed;
+}
 
 // 自動で足したメンバーのうち、どの月のシフトにも出てこない人は消す（読みまちがいの名前が残らないように）
 function pruneMembers(){
@@ -540,7 +566,7 @@ function alertBanner(t){const b=$('banner');b.hidden=false;b.textContent=t;}
 const PROMPT_SHIFT=`この写真は食堂のアルバイトの月間シフト表です。表を読み取り、JSONだけを返してください。
 - 表の題名から年と月を読む（読めなければ null）
 - 名前の行ごとに、日付の列ごとのマスを読む。マスは上段と下段に分かれていることが多い
-  - 上段: 出勤時刻の数字（例 8, 9, 95, 10, 75。95は9時半、75は7時半の意味。数字はそのまま書く）または文字
+  - 上段: 出勤時刻の数字（例 8, 9, 95, 9.5, 10, 75。95や9.5は9時半、75や7.5は7時半の意味。数字はそのまま書く）または文字。時刻は必ず top に入れ、bottom には担当だけを入れる
   - 下段: 担当（メイン/サブ/レジ/洗い など）または文字（地名など）
 - 灰色に塗られたマスや空のマスは出勤なしなので入れない
 - 「ルール」のような名前でない行は入れない
@@ -662,11 +688,12 @@ function applyResult(pending){
     (Array.isArray(pending.shift.people)?pending.shift.people:[]).forEach(p=>{
       const name=str(p&&p.name);if(!name)return;
       const cells=Array.isArray(p.cells)?p.cells.filter(Boolean):[];
-      ensureMember(name,cells.some(c=>normTime(c.top)));
+      if(dropNames().has(name))return;
+      ensureMember(name,cells.some(c=>splitTimeRole(c.top,c.bottom).time));
       cells.forEach(c=>{
         const d=Number(c.day);if(!d)return;
-        const t=normTime(c.top);
-        const s=t?{name,time:t,role:str(c.bottom)}:{name,time:'',role:'',text:[str(c.top),str(c.bottom)].filter(Boolean).join(' ')};
+        const st=splitTimeRole(str(c.top),str(c.bottom));
+        const s=st.time?{name,time:st.time,role:st.role}:{name,time:'',role:'',text:st.text};
         if(!s.time&&!s.text)return;
         (mo.shifts[d]=mo.shifts[d]||[]).push(s);nShift.add(name);
       });
@@ -678,7 +705,7 @@ function applyResult(pending){
       const closed=d.closed===true||d.closed==='true';
       mo.menu[n]={closed,daily:closed?'':str(d.daily),don:closed?'':str(d.don),men:closed?'':str(d.men)};nMenu.push(n);});
   }
-  fixMyName();pruneMembers();
+  repairData();fixMyName();pruneMembers();
   save();$('readDlg').close();
   if(last&&last!==curKey()){$('month').value=last;lsSet('shokudo.lastMonth',last);}
   render();
@@ -883,7 +910,7 @@ async function initClaude(){
             else if(nm.startsWith('m'))db.months[nm.slice(1)]=JSON.parse(JSON.stringify(v));
             cloudSent[nm]=JSON.stringify(v);});
           if(!db.settings.me&&!db.settings.members.length&&PRESET)db.settings=Object.assign({},DEFAULT_SETTINGS,JSON.parse(JSON.stringify(PRESET)));
-          fixMyName();pruneMembers();
+          repairData();fixMyName();pruneMembers();
           cloud=d;cloudBase=base;lsSet(KEY,JSON.stringify(db));saveCloud();render();
         }
       }
