@@ -13,7 +13,9 @@ const range=n=>[...Array(n).keys()];
 /* ---------- 辞書 ---------- */
 /* 練習で出したくない言葉を外す */
 const NG=/[裸妊姦淫殺屍娼奴虐拷癌痴尿葬獄襲癖妾]|性欲|欲望|性癖|戦争|犯罪|死刑|死体|死者|死亡|自殺|死後|死去|死因|同性愛|乳首|母乳|便器|便所|便秘|小便|麻薬|大麻|薬物|中毒|爆撃|空爆|原爆|被爆|自爆|暴行|銃|テロ|アダルト|ナチス|ヌード|エロ|ドラッグ|ゲイ$|おなら/;
-const F=DICT.f.split(' ').map(x=>{const c=!x.endsWith(';');if(!c)x=x.slice(0,-1);const[r,k]=x.split(',');return{r,k:k==='*'?kata(r):k||r,c}}).filter(w=>!NG.test(w.k)||/イエロー/.test(w.k));
+/* 読みと漢字の組み合わせが不自然なものは、ふつうの書き方に直す */
+const KFIX=Object.fromEntries('さき:先 かみ:神 いち:位置 しん:芯 から:殻 つち:土 ふみ:文 おのおの:各々 しゅきゅう:しゅきゅう しゅったい:しゅったい すじ:筋 めじるし:目印 あざ:痣 さかい:境 かく:核 くい:杭 たて:縦 におい:匂い よわい:弱い よし:良し なだ:灘 ひとえ:一重 くろうと:玄人 たくみ:匠 もろもろ:もろもろ よろい:鎧 むくろ:むくろ かのと:かのと からおけ:カラオケ'.split(' ').map(x=>x.split(':')));
+const F=DICT.f.split(' ').map(x=>{const c=!x.endsWith(';');if(!c)x=x.slice(0,-1);const[r,k]=x.split(',');return{r,k:KFIX[r]||(k==='*'?kata(r):k||r),c}}).filter(w=>!NG.test(w.k)||/イエロー/.test(w.k));
 const FM=new Map();F.forEach(w=>FM.has(w.r)||FM.set(w.r,w));
 const PIC=PIC_SRC.split(',').map(x=>{const[r,i]=x.split(':');return{r,i,k:FM.has(r)?FM.get(r).k:r}});
 const PICM=new Map(PIC.map(p=>[p.r,p]));
@@ -505,10 +507,10 @@ const RO={};['a i u e o','ka ki ku ke ko','sa . su se so','ta . . te to','na ni 
 const OR=Object.fromEntries(Object.entries(RO).map(([a,b])=>[b,a]));
 const roma=w=>{let o='';for(const c of w){if(!RO[c])return null;o+=RO[c]}return o};
 const unro=s=>{let o='';while(s){const two=s.slice(0,2);if(OR[two]&&two.length===2){o+=OR[two];s=s.slice(2)}else if(OR[s[0]]){o+=OR[s[0]];s=s.slice(1)}else return null}return o};
-const revR=w=>{const x=roma(w);return x&&unro([...x].reverse().join(''))};
+const revR=w=>{const x=roma(w);return x&&unro(x)===w&&unro([...x].reverse().join(''))};
 let RR=null;const rr=()=>RR||(RR=[...new Map([...A,...FC].map(w=>[w.r,w])).values()].map(w=>{if(w.r.length<2)return null;const o=revR(w.r);if(!o||o===w.r||o.length<2)return null;const q=AMAP.get(o)||FM.get(o);return q&&(AMAP.has(o)||q.c&&/[一-龥ァ-ヶ]/.test(q.k))&&[...w.r].reverse().join('')!==o?[w,q]:null}).filter(Boolean));
 const good2=w=>AMAP.get(w)||PICM.get(w)||(FM.has(w)&&FM.get(w).c&&/[一-龥ァ-ヶ]/.test(FM.get(w).k)?FM.get(w):null);
-let RC=null;const rc1=()=>RC||(RC=[...new Map([...A,...PIC,...FC].map(w=>[w.r,w])).values()].map(w=>{const x=w.r.length<=4&&w.r[0]!=='ん'&&roma(w.r);if(!x||/^[aiueo]/.test(x)||!good2(w.r))return null;const o=unro(x.replace(/^[^aiueo]+/,'')),q=o&&good2(o);return q&&!shareKanji(w.k,q.k)?[{r:w.r,k:w.k},{r:q.r,k:q.k}]:null}).filter(Boolean));
+let RC=null;const rc1=()=>RC||(RC=[...new Map([...A,...PIC,...FC].map(w=>[w.r,w])).values()].map(w=>{const x=w.r.length<=4&&w.r[0]!=='ん'&&roma(w.r);if(!x||unro(x)!==w.r||/^[aiueo]/.test(x)||!good2(w.r))return null;const o=unro(x.replace(/^[^aiueo]+/,'')),q=o&&good2(o);return q&&!shareKanji(w.k,q.k)?[{r:w.r,k:w.k},{r:q.r,k:q.k}]:null}).filter(Boolean));
 def('romaji','ローマ字の変換','言葉遊び','ひらめき力',[4,5],false,(r,lv)=>{const md=r.int(3),L=md===0?rr():rc1(),s=[],us=new Set();for(let p of r.shuf(L)){if(p.some(w=>us.has(w.r)))continue;p.forEach(w=>us.add(w.r));if(md===2)p=[p[1],p[0]];if(md===2&&s.length&&roma(s[0][1].r)[0]!==roma(p[1].r)[0])continue;s.push(p);if(s.length===(lv===4?4:3))break}if(s.length<3)return null;const q=s.at(-1),ex=s.slice(0,-1),sh=w=>lv===4?w.r:w.k,h=lv===4&&s.length===4?84:110;
  if(md===0){const o=[...fitOps(ex.map(p=>p.map(w=>w.r)),q[0].r).keys()].filter(x=>x!==q[1].r);if(o.length)return null}if(md===1&&new Set(ex.map(p=>roma(p[0].r)[0])).size<2)return null;
  const g=s.map((p,i)=>{const y=200-h*(s.length-1)/2+i*h,z=w=>Math.min(36,150/sh(w).length);return t(100,y,sh(p[0]),z(p[0]))+ar(182,y,222,y,{s:BLU,sw:5})+(p===q?Q(305,y,40):t(305,y,sh(p[1]),z(p[1])))}).join('');const R=w=>roma(w.r).toUpperCase(),C=R(q[1]).match(/^[^AIUEO]*/)[0],rule=['ローマ字にして逆から読む','ローマ字にして、先頭の子音を取る',`ローマ字にして、先頭に「${C}」をつける`][md];if(md===2&&ex.some(p=>R(p[1]).match(/^[^AIUEO]*/)[0]!==C))return null;
