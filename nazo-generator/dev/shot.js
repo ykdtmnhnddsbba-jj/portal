@@ -1,5 +1,5 @@
 const {chromium}=require('/opt/node22/lib/node_modules/playwright'),fs=require('fs'),http=require('http'),path=require('path');
-const srv=http.createServer((q,r)=>{const f=path.join(__dirname,'..',q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);try{r.setHeader('content-type',f.endsWith('.css')?'text/css':f.endsWith('.js')?'text/javascript':'text/html;charset=utf-8');r.end(fs.readFileSync(f))}catch(e){r.statusCode=404;r.end()}}).listen(0);
+const srv=http.createServer((q,r)=>{const f=path.join(__dirname,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);try{r.setHeader('content-type',f.endsWith('.css')?'text/css':f.endsWith('.js')?'text/javascript':'text/html;charset=utf-8');r.end(fs.readFileSync(f))}catch(e){r.statusCode=404;r.end()}}).listen(0);
 (async()=>{const u='http://localhost:'+srv.address().port+'/';const b=await chromium.launch();const errs=[];
 const mk=async(w,h,dark)=>{const c=await b.newContext({viewport:{width:w,height:h},colorScheme:dark?'dark':'light'});await c.route(/googleapis|gstatic/,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message+e.stack.split('\n')[1]));return p};
 const p=await mk(1100,800);await p.goto(u);await p.waitForSelector('.paper');

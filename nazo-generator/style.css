@@ -66,6 +66,13 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;font-weight:700;margin-bot
 .bar em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
 .big{font-size:clamp(44px,9vw,84px);font-weight:900;line-height:1}
 .nums{display:flex;flex-wrap:wrap;gap:18px 48px}.nums b{display:block;font-size:34px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+/* 4枚謎 */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1120px;margin:0 auto 20px;align-items:start}
+.four button{padding:0;border:0;background:none;text-align:left;border-radius:4px;font-weight:700}
+.four .paper{padding:0;box-shadow:0 0 0 2px var(--line)}
+.four button[aria-pressed=true] .paper{box-shadow:0 0 0 5px var(--deskline)}
+.four .cap{display:flex;flex-wrap:wrap;gap:0 10px;padding-top:8px;line-height:1.35}
+.four .cap b{font-size:15px}.four .cap span{font-size:17px;font-weight:900;overflow-wrap:anywhere}
 /* 模試 */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
 .grid button{padding:0;min-height:44px;border-width:1.5px}
@@ -88,4 +95,4 @@ details[open]>summary::after{content:"閉じる"}
 footer{padding:26px max(5vw,16px) 40px;border-top:1.5px solid var(--line);font-size:13px;color:var(--sub)}footer p{max-width:62em}footer p+p{margin-top:6px}
 .wait{padding:40px max(5vw,16px)}
 @media(max-width:700px){.open{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.play{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 6.4em;font-size:14px}nav a{padding:0 8px}h1{font-size:20px}.grade div{font-size:13px;letter-spacing:-.04em}.grade div b{font-size:14px}}
+@media(max-width:640px){.four{gap:9px}.four .cap b{font-size:13px}.four .cap span{font-size:14px}.play{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 6.4em;font-size:14px}nav a{padding:0 8px}h1{font-size:20px}.grade div{font-size:13px;letter-spacing:-.04em}.grade div b{font-size:14px}}

@@ -1,0 +1,4 @@
+// 4枚謎の一覧画像  node f4.js mech:seed ...  /  node f4.js 番号 ...
+const N=require('./engine.js');const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1320,height:340*(process.argv.length-2)}});
+await pg.setContent('<body style="margin:4px">'+process.argv.slice(2).map(a=>{const[m,s]=a.includes(':')?a.split(':'):[undefined,a];const z=N.four.make(+s,m);console.log(a,z.mech,z.p.map(p=>p.ans+'('+p.fam+p.lv+')').join(' '),'|',z.p[3].sol);return'<div style="display:flex;gap:6px;margin-bottom:8px">'+z.p.map(p=>'<svg viewBox="0 0 400 400" width="322" height="322" style="border:1px solid #ccc;background:#fff" font-family="IPAGothic,sans-serif">'+p.svg+'</svg>').join('')+'</div>'}).join(''));await pg.screenshot({path:'/tmp/f4.png'});await b.close()})()

@@ -1,0 +1,3 @@
+const N=require('./engine.js');const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const it=process.argv.slice(2).map(x=>x.split(':'));const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1320,height:330*Math.ceil(it.length/4)}});
+await pg.setContent('<body style="margin:4px;display:flex;flex-wrap:wrap;gap:6px">'+it.map(([f,l,s])=>{const p=N.generate(f,+s,+l);console.log(f,l,s,p&&p.ans,p&&p.sol);return p?'<svg viewBox="0 0 400 400" width="318" height="318" style="border:1px solid #ccc;background:#fff" font-family="IPAGothic,sans-serif">'+p.svg+'</svg>':''}).join(''));await pg.screenshot({path:'/tmp/one.png'});await b.close()})()
