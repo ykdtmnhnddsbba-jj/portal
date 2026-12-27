@@ -12,7 +12,7 @@
 :root{
   /* layout: centered column, one large link card per 手帖, two across on desktop and stacked on phone */
   --bg:#f3f4f8; --surface:#ffffff; --text:#1c2033; --muted:#5d6480; --line:#dfe2ee;
-  --game:#3b5bdb; --anime:#d6336c; --eiga:#b45309; --nazo:#c77700; --lib:#0b7a6d; --trip:#2f6f6a; --home:#d92d55; --hon:#6741d9; --ham:#4d7c0f; --yari:#c2410c; --on:#ffffff;
+  --game:#3b5bdb; --anime:#d6336c; --eiga:#b45309; --nazo:#c77700; --lib:#0b7a6d; --trip:#2f6f6a; --home:#d92d55; --hon:#6741d9; --ham:#4d7c0f; --yari:#c2410c; --tsuki:#5e4b7e; --on:#ffffff;
   --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
   --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
   color-scheme:light;
@@ -20,12 +20,12 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#12141d; --surface:#1c2030; --text:#eceefa; --muted:#a0a7c4; --line:#2e3450;
-    --game:#8ea2ff; --anime:#ff8fb7; --eiga:#ffb347; --nazo:#ffbf4d; --lib:#5eead4; --trip:#7fd6c8; --home:#ff8fa3; --hon:#b197fc; --ham:#a3e635; --yari:#ff9a5c; --on:#12141d; color-scheme:dark;
+    --game:#8ea2ff; --anime:#ff8fb7; --eiga:#ffb347; --nazo:#ffbf4d; --lib:#5eead4; --trip:#7fd6c8; --home:#ff8fa3; --hon:#b197fc; --ham:#a3e635; --yari:#ff9a5c; --tsuki:#b7a3d6; --on:#12141d; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#12141d; --surface:#1c2030; --text:#eceefa; --muted:#a0a7c4; --line:#2e3450;
-  --game:#8ea2ff; --anime:#ff8fb7; --eiga:#ffb347; --nazo:#ffbf4d; --lib:#5eead4; --trip:#7fd6c8; --home:#ff8fa3; --hon:#b197fc; --ham:#a3e635; --yari:#ff9a5c; --on:#12141d; color-scheme:dark;
+  --game:#8ea2ff; --anime:#ff8fb7; --eiga:#ffb347; --nazo:#ffbf4d; --lib:#5eead4; --trip:#7fd6c8; --home:#ff8fa3; --hon:#b197fc; --ham:#a3e635; --yari:#ff9a5c; --tsuki:#b7a3d6; --on:#12141d; color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6}
@@ -42,7 +42,7 @@ h1{font-family:var(--font-display);font-size:1.7rem;margin:0 0 4px;text-wrap:bal
 .open{display:block;text-align:center;text-decoration:none;font-weight:700;padding:14px 16px;border-radius:10px;background:var(--c);color:var(--on)}
 .open:hover{filter:brightness(1.08)}
 .repo{font-size:.8rem;color:var(--muted);text-align:center}
-.nikki{--c:#c2410c} .game{--c:var(--game)} .anime{--c:var(--anime)} .eiga{--c:var(--eiga)} .nazo{--c:var(--nazo)} .lib{--c:var(--lib)} .trip{--c:var(--trip)} .home{--c:var(--home)} .hon{--c:var(--hon)} .ham{--c:var(--ham)} .yari{--c:var(--yari)} .bijutsu{--c:#8a3b2e} .live{--c:#c2255c}
+.nikki{--c:#c2410c} .game{--c:var(--game)} .anime{--c:var(--anime)} .eiga{--c:var(--eiga)} .nazo{--c:var(--nazo)} .lib{--c:var(--lib)} .trip{--c:var(--trip)} .home{--c:var(--home)} .hon{--c:var(--hon)} .ham{--c:var(--ham)} .yari{--c:var(--yari)} .bijutsu{--c:#8a3b2e} .live{--c:#c2255c} .tsuki{--c:var(--tsuki)}
 :focus-visible{outline:3px solid var(--text);outline-offset:3px}
 .today{margin:0 0 28px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .today[hidden]{display:none}
@@ -209,6 +209,12 @@ footer{margin-top:28px;font-size:.8rem;color:var(--muted)}
       <p>棒針編みの編み図の読み方を、物語とキャラクターといっしょに学べます。編んだ段数と時間の記録、トロフィー、部屋のもようがえつき（スマホ向け）。</p>
       <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/boubari-techo/" target="_blank" rel="noopener noreferrer">あみ図の森を開く</a>
       <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/boubari-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </article>
+    <article class="card tsuki">
+      <h2>月下図書室</h2>
+      <p>インドネシア語を0から学ぶサイトです。単語・文法・かんたんな会話を短いレッスンで進めます。読み上げ、バッジ、きせかえつきで、覚えた単語が本棚に並びます（スマホ・タブレット向け）。</p>
+      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/indonesia-techo/" target="_blank" rel="noopener noreferrer">月下図書室を開く</a>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/indonesia-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
     </article>
   </div></section>
   <footer>スマホではこのページをホーム画面に追加すると、1タップで各サイトへ移動できます。</footer>
