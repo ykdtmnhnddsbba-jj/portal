@@ -10,39 +10,56 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: centered column, one large link card per 手帖, two across on desktop and stacked on phone */
-  --bg:#f3f4f8; --surface:#ffffff; --text:#1c2033; --muted:#5d6480; --line:#dfe2ee;
-  --game:#3b5bdb; --anime:#d6336c; --eiga:#b45309; --nazo:#c77700; --lib:#0b7a6d; --trip:#2f6f6a; --home:#d92d55; --hon:#6741d9; --ham:#4d7c0f; --yari:#c2410c; --piano:#a21caf; --tsuki:#5e4b7e; --on:#ffffff;
+  /* 分類ごとに1色。カード全体がリンクで、PCは3列・タブレット2列・スマホ1列 */
+  --bg:#f3f4f8; --surface:#ffffff; --text:#1c2033; --muted:#5d6480; --line:#dfe2ee; --on:#ffffff;
+  --daily:#c2410c; --family:#c92a4f; --trip:#0b7a6d; --game:#3b5bdb; --video:#b02a7c; --nazo:#8f5a00; --book:#6741d9; --learn:#4a7209;
   --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
   --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#12141d; --surface:#1c2030; --text:#eceefa; --muted:#a0a7c4; --line:#2e3450;
-    --game:#8ea2ff; --anime:#ff8fb7; --eiga:#ffb347; --nazo:#ffbf4d; --lib:#5eead4; --trip:#7fd6c8; --home:#ff8fa3; --hon:#b197fc; --ham:#a3e635; --yari:#ff9a5c; --piano:#f0a6ff; --tsuki:#b7a3d6; --on:#12141d; color-scheme:dark;
+    --bg:#12141d; --surface:#1c2030; --text:#eceefa; --muted:#a0a7c4; --line:#2e3450; --on:#12141d;
+    --daily:#ff9a5c; --family:#ff8fa3; --trip:#5eead4; --game:#8ea2ff; --video:#f59ad0; --nazo:#ffbf4d; --book:#b197fc; --learn:#a3e635; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#12141d; --surface:#1c2030; --text:#eceefa; --muted:#a0a7c4; --line:#2e3450;
-  --game:#8ea2ff; --anime:#ff8fb7; --eiga:#ffb347; --nazo:#ffbf4d; --lib:#5eead4; --trip:#7fd6c8; --home:#ff8fa3; --hon:#b197fc; --ham:#a3e635; --yari:#ff9a5c; --piano:#f0a6ff; --tsuki:#b7a3d6; --on:#12141d; color-scheme:dark;
+    --bg:#12141d; --surface:#1c2030; --text:#eceefa; --muted:#a0a7c4; --line:#2e3450; --on:#12141d;
+    --daily:#ff9a5c; --family:#ff8fa3; --trip:#5eead4; --game:#8ea2ff; --video:#f59ad0; --nazo:#ffbf4d; --book:#b197fc; --learn:#a3e635; color-scheme:dark;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6}
-.wrap{max-width:960px;margin:0 auto;padding:40px 16px 56px}
-h1{font-family:var(--font-display);font-size:1.7rem;margin:0 0 4px;text-wrap:balance}
-.lead{margin:0 0 28px;color:var(--muted)}
-.gh{font-family:var(--font-display);font-size:1rem;color:var(--muted);margin:28px 0 10px;letter-spacing:.04em}
-.group:first-of-type .gh{margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-@media (max-width:760px){.grid{grid-template-columns:1fr}}
-.card{display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px}
-.card h2{font-family:var(--font-display);font-size:1.3rem;margin:0}
-.card p{margin:0;color:var(--muted);font-size:.92rem;flex:1}
-.open{display:block;text-align:center;text-decoration:none;font-weight:700;padding:14px 16px;border-radius:10px;background:var(--c);color:var(--on)}
-.open:hover{filter:brightness(1.08)}
-.repo{font-size:.8rem;color:var(--muted);text-align:center}
-.nikki{--c:#c2410c} .game{--c:var(--game)} .anime{--c:var(--anime)} .eiga{--c:var(--eiga)} .nazo{--c:var(--nazo)} .lib{--c:var(--lib)} .trip{--c:var(--trip)} .home{--c:var(--home)} .hon{--c:var(--hon)} .ham{--c:var(--ham)} .yari{--c:var(--yari)} .piano{--c:var(--piano)} .bijutsu{--c:#8a3b2e} .live{--c:#c2255c} .tsuki{--c:var(--tsuki)}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 16px 56px}
+h1{font-family:var(--font-display);font-size:1.7rem;margin:0 0 16px}
+/* 分類の色。下段は「今日のまとめ」の印が使うクラス（スクリプト側の名前） */
+.g-daily{--c:var(--daily)} .g-family{--c:var(--family)} .g-trip{--c:var(--trip)} .g-game{--c:var(--game)} .g-video{--c:var(--video)} .g-nazo{--c:var(--nazo)} .g-book{--c:var(--book)} .g-learn{--c:var(--learn)}
+.yari{--c:var(--daily)} .ham{--c:var(--family)} .trip{--c:var(--trip)} .game{--c:var(--game)} .live{--c:var(--video)} .nazo{--c:var(--nazo)} .hon{--c:var(--book)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.jump a{display:flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:.88rem;font-weight:500;text-decoration:none}
+.jump a::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.jump a:hover{border-color:var(--c)}
+.group{margin-top:28px;scroll-margin-top:16px}
+.gh{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-size:1.1rem;margin:0 0 10px}
+.gh::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.grid{grid-template-columns:minmax(0,1fr);gap:10px}.wrap{padding-top:24px}}
+.card{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.card:hover{border-color:var(--c)}
+.repo{position:absolute;z-index:1;top:6px;right:8px;padding:10px 8px;font-size:.75rem;line-height:1.2;color:var(--muted);text-decoration:none}
+.repo:hover{color:var(--text);text-decoration:underline}
+.card h3{padding-right:56px;font-family:var(--font-display);font-size:1.08rem;line-height:1.4;margin:0}
+.card h3 a{color:var(--c);text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
+.card h3 a:focus-visible{outline:none}
+.card h3 a:focus-visible::after{outline:3px solid var(--text);outline-offset:2px}
+.card p{margin:0;color:var(--muted);font-size:.88rem;flex:1;text-wrap:pretty}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:.78rem;color:var(--muted)}
+.sub a{position:relative;z-index:1;padding:5px 0;color:var(--muted)}
+.sub a:hover{color:var(--text)}
+.sub .mark{padding:1px 8px;border:1px solid var(--line);border-radius:999px}
 :focus-visible{outline:3px solid var(--text);outline-offset:3px}
 .today{margin:0 0 28px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .today[hidden]{display:none}
@@ -52,193 +69,194 @@ h1{font-family:var(--font-display);font-size:1.7rem;margin:0 0 4px;text-wrap:bal
 .tlist .tag{flex:0 0 auto;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--c);color:var(--on)}
 .tlist a{color:var(--text);text-decoration:none;border-bottom:1px dashed var(--line)}
 .tlist .when{color:var(--muted);font-size:.88rem}
-.tlist .warn{color:var(--home);font-weight:700}
+.tlist .warn{color:var(--family);font-weight:700}
 .today .note{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
-footer{margin-top:28px;font-size:.8rem;color:var(--muted)}
+footer{margin-top:32px;font-size:.8rem;color:var(--muted)}
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1>手帖ポータル</h1>
-  <p class="lead">ゲーム（記録・攻略）、アニメ、映画・ドラマ、謎解き、ライブ、読書（図書館・本の売買）、おでかけ・旅行、家族、やりたいこと、ピアノの練習、QRの転送のサイトへの入口です。</p>
   <section class="today" id="today" hidden aria-labelledby="todayH">
     <h2 id="todayH">今日のまとめ</h2>
     <ul class="tlist" id="tlist"></ul>
     <p class="note">この端末で開いたことのある手帖の記録から作っています（ログイン不要。どこにも送りません）。</p>
   </section>
-  <section class="group"><h2 class="gh">記録の手帖</h2>
+  <nav class="jump" aria-label="分類">
+    <a class="g-daily" href="#daily">毎日・道具</a>
+    <a class="g-family" href="#family">家族・暮らし</a>
+    <a class="g-trip" href="#trip">おでかけ・旅行</a>
+    <a class="g-game" href="#game">ゲーム</a>
+    <a class="g-video" href="#video">アニメ・映画・ライブ</a>
+    <a class="g-nazo" href="#nazo">謎解き</a>
+    <a class="g-book" href="#book">本</a>
+    <a class="g-learn" href="#learn">学び・練習</a>
+  </nav>
+  <section class="group g-daily" id="daily"><h2 class="gh">毎日・道具</h2>
   <div class="grid">
-    <article class="card game">
-      <h2>ゲーム手帖</h2>
-      <p>ゲームを発売月ごとに整理し、評価や好みの分析、おすすめ作品を見られます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/game-techo/" target="_blank" rel="noopener noreferrer">ゲーム手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/game-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/yaritai-techo/" target="_blank" rel="noopener noreferrer">やりたいこと手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/yaritai-techo" target="_blank" rel="noopener noreferrer" aria-label="やりたいこと手帖のGitHub">GitHub</a>
+      <p>やりたいことのメモと、毎日の習慣チェック。</p>
     </article>
-    <article class="card game">
-      <h2>攻略手帖</h2>
-      <p>ゲームごとのトロフィー一覧と攻略チャートです。PSNの取得状況が自動で反映され、残りのトロフィーだけを順番に追えます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/game-techo/kouryaku/" target="_blank" rel="noopener noreferrer">攻略手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/game-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://claude.ai/artifact/6Dhvpq4zhymGbLnAnjD8Bp" target="_blank" rel="noopener noreferrer">脳トレ日記</a></h3>
+      <p>音声入力で書く日記。思い出しクイズと運動の記録つき。</p>
+      <div class="sub"><span class="mark">自分用</span></div>
     </article>
-    <article class="card game">
-      <h2>P5X攻略手帖</h2>
-      <p>ペルソナ5: The Phantom X の攻略メモです。無課金のガチャ計画、シナジーの選択肢、今後のキャラ予想をまとめています。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/p5x-techo/" target="_blank" rel="noopener noreferrer">P5X攻略手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/p5x-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card game">
-      <h2>カゲマス攻略手帖</h2>
-      <p>陰の実力者になりたくて！マスターオブガーデンの攻略メモです。リセマラの手順と当たりキャラ、序盤の進め方、毎日やることをチェックしながら追えます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/kagemasu-techo/" target="_blank" rel="noopener noreferrer">カゲマス攻略手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/kagemasu-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card game">
-      <h2>幻水SP攻略ポータル</h2>
-      <p>幻想水滸伝 STAR LEAP の攻略メモです。幻闘の攻略、DIAMONDを配布キャラだけでオート周回する編成、石板（宿星試練）のキャリー編成をまとめています（自分用・Claudeへのログインが必要）。</p>
-      <a class="open" href="https://claude.ai/artifact/SCmsQtxWxgexdsYvfnawWy" target="_blank" rel="noopener noreferrer">幻水SP攻略ポータルを開く</a>
-      <a class="repo" href="https://ykdtmnhnddsbba-jj.github.io/game-techo/kouryaku/#suikoden-star-leap" target="_blank" rel="noopener noreferrer">攻略手帖のチャート</a>
-    </article>
-    <article class="card anime">
-      <h2>アニメ手帖</h2>
-      <p>アニメの評価や好みの分析、クール別のおすすめを見られます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/anime-techo/" target="_blank" rel="noopener noreferrer">アニメ手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/anime-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card eiga">
-      <h2>映画ドラマ手帖</h2>
-      <p>観たい映画をメモして、観たら評価と一言メモを残せます。日本のドラマはクール別に一覧で、Prime Video・Netflixの配信も確認できます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/eiga-drama-techo/" target="_blank" rel="noopener noreferrer">映画ドラマ手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/eiga-drama-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card nazo">
-      <h2>謎解き手帖</h2>
-      <p>謎解き公演の感想、成績、教訓を記録します。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/nazotoki-techo/" target="_blank" rel="noopener noreferrer">謎解き手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/nazotoki-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card nazo">
-      <h2>WEB謎手帖</h2>
-      <p>LINE不要・ブラウザだけで遊べるWEB謎のリンク集です。時間や難易度で選べて、クリア記録も残せます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/webnazo-techo/" target="_blank" rel="noopener noreferrer">WEB謎手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/webnazo-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card nazo">
-      <h2>謎検の練習帳</h2>
-      <p>謎検の準1級をめざす練習用です。36種類の型と4枚謎をオリジナルで自動で作り、ヒントと解説、時間つきの模試、苦手の分析ができます（自分用）。</p>
-      <a class="open" href="https://claude.ai/artifact/BTFYThbDRxHQ9idnEsA1gG" target="_blank" rel="noopener noreferrer">謎検の練習帳を開く</a>
-    </article>
-    <article class="card live">
-      <h2>ライブ手帖</h2>
-      <p>行ったライブ・コンサートの記録です。公演名・会場・セトリ・写真・感想を残して、写真が大きく出るタイムラインで見返せます。次のライブのカウントダウンやセトリの試聴つき（スマホ向け）。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/live-techo/" target="_blank" rel="noopener noreferrer">ライブ手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/live-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card lib">
-      <h2>図書館手帖</h2>
-      <p>ブクログの「読みたい・積読」の本が、池田町・神戸町の図書館にあるか（貸出可か）を、書影つきで確認できます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/booklog-library-check/" target="_blank" rel="noopener noreferrer">図書館手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/booklog-library-check" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card hon">
-      <h2>本の手帖</h2>
-      <p>会社の書籍補助で買うIT・ビジネス書を、メルカリで売ったときの実質負担が小さい順に選べます。買った本を月ごとに記録し、補助の残り枠も確認できます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/hon-techo/" target="_blank" rel="noopener noreferrer">本の手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/hon-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </article>
-    <article class="card nikki">
-      <h2>脳トレ日記</h2>
-      <p>毎日の日記を音声入力で書けます。ごはんの思い出しクイズ、3つの良いこと、運動の記録つき。カレンダーと検索で見返せます（自分用）。</p>
-      <a class="open" href="https://claude.ai/artifact/6Dhvpq4zhymGbLnAnjD8Bp" target="_blank" rel="noopener noreferrer">脳トレ日記を開く</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/qr-to-pc/" target="_blank" rel="noopener noreferrer">QRをPCに表示</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/qr-to-pc" target="_blank" rel="noopener noreferrer" aria-label="QRをPCに表示のGitHub">GitHub</a>
+      <p>スマホで読んだQRのサイトをPCで開く。PCはこのカードを開いて待ち受け。</p>
+      <div class="sub"><a href="https://ykdtmnhnddsbba-jj.github.io/qr-to-pc/scan.html" target="_blank" rel="noopener noreferrer">スマホ版（QRを読む）</a></div>
     </article>
   </div></section>
-  <section class="group"><h2 class="gh">自分</h2>
+  <section class="group g-family" id="family"><h2 class="gh">家族・暮らし</h2>
   <div class="grid">
-    <article class="card bijutsu">
-      <h2>美術検定4級クイズ</h2>
-      <p>公式テキストの100作品で4択10問。まちがえた問題の確認、苦手チェック、西洋・日本それぞれの理解度つき。家族それぞれの名前で成績を分けて記録します。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/portal/bijutsu-quiz/" target="_blank" rel="noopener noreferrer">美術検定4級クイズを開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/portal/tree/main/bijutsu-quiz" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/kazoku-todo/" target="_blank" rel="noopener noreferrer">HOME✦MISSION</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/kazoku-todo" target="_blank" rel="noopener noreferrer" aria-label="HOME✦MISSIONのGitHub">GitHub</a>
+      <p>家族のルーティーンとToDo。担当者のスマホに通知。</p>
     </article>
-    <article class="card yari">
-      <h2>やりたいこと手帖</h2>
-      <p>やりたいことを短期・中期・長期・毎日の習慣に分けて管理します。スマホからすぐメモでき、習慣は毎日チェックして連続日数を確認できます。Claudeプロジェクトの指示文もコピーできます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/yaritai-techo/" target="_blank" rel="noopener noreferrer">やりたいこと手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/yaritai-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/oya-kuruma/" target="_blank" rel="noopener noreferrer">車、ちょっと借ります</a></h3>
+      <p>車を借りる時間の予約と共有。LINE通知つき。</p>
     </article>
-    <article class="card lib">
-      <h2>QRをPCに表示</h2>
-      <p>スマホで読んだQRコードのサイトが、PCのブラウザですぐ開きます。PCでこのページを開いたままにして使います。最初の1回だけ、PCに出るQRをスマホで読んでつなぎます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/qr-to-pc/" target="_blank" rel="noopener noreferrer">PC版を開く（待ち受け）</a>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/qr-to-pc/scan.html" target="_blank" rel="noopener noreferrer">スマホ版を開く（QRを読む）</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/qr-to-pc" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/okozukai-techo/" target="_blank" rel="noopener noreferrer">お小遣い手帖</a></h3>
+      <p>毎月のお小遣いの収支と、いまの残高。</p>
+      <div class="sub"><span class="mark">専用リンクを開いた端末だけ</span></div>
     </article>
-    <article class="card piano">
-      <h2>Piano Note Trainer</h2>
-      <p>楽譜の音を読む練習アプリです。練習でもらえる音符で、がちゃんの庭や部屋、服を飾れます。苦手克服、タイムアタック、週と月の発表会つき。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/piano-note-trainer/" target="_blank" rel="noopener noreferrer">Piano Note Trainerを開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/piano-note-trainer" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/hamster-techo/" target="_blank" rel="noopener noreferrer">ハムスター手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/hamster-techo" target="_blank" rel="noopener noreferrer" aria-label="ハムスター手帖のGitHub">GitHub</a>
+      <p>部屋の掃除と大掃除の、前回日と次回日。</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://claude.ai/artifact/Ukqtwdeby9U5iirydB8djX" target="_blank" rel="noopener noreferrer">食堂メモ手帖</a></h3>
+      <p>シフト表とメニュー表の写真から、メモカレンダーを作る。</p>
+      <div class="sub"><span class="mark">要Claudeログイン</span></div>
     </article>
   </div></section>
-  <section class="group"><h2 class="gh">旅行</h2>
+  <section class="group g-trip" id="trip"><h2 class="gh">おでかけ・旅行</h2>
   <div class="grid">
-    <article class="card trip">
-      <h2>おでかけ手帖</h2>
-      <p>行きたい旅行先・イベントをメモしておく手帖です。3ヵ月以内で予定が入っていないものを知らせ、「カレンダーに追加」で予定ありの印を付けられます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/odekake-techo/" target="_blank" rel="noopener noreferrer">おでかけ手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/odekake-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/odekake-techo/" target="_blank" rel="noopener noreferrer">おでかけ手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/odekake-techo" target="_blank" rel="noopener noreferrer" aria-label="おでかけ手帖のGitHub">GitHub</a>
+      <p>行きたい旅行先・イベントのメモ。予定がまだのものをお知らせ。</p>
     </article>
-    <article class="card trip">
-      <h2>旅のしおり</h2>
-      <p>家族旅行の行程表です。日別のタイムライン、チケット、Googleマップの経路、持ち物チェックを見られます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/tabi-shiori/" target="_blank" rel="noopener noreferrer">旅のしおりを開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/tabi-shiori" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/tabi-shiori/" target="_blank" rel="noopener noreferrer">旅のしおり</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/tabi-shiori" target="_blank" rel="noopener noreferrer" aria-label="旅のしおりのGitHub">GitHub</a>
+      <p>家族旅行の行程表。チケット、地図、持ち物チェック。</p>
     </article>
-    <article class="card trip">
-      <h2>しおり編集室</h2>
-      <p>しおりの作成・修正・削除をします。カレンダーから骨子を作れます。公開サイトへの反映もここから依頼します（自分用・Claudeへのログインが必要）。</p>
-      <a class="open" href="https://claude.ai/artifact/AuUuznAmmUTQKhDZxEA719" target="_blank" rel="noopener noreferrer">しおり編集室を開く</a>
+    <article class="card">
+      <h3><a href="https://claude.ai/artifact/AuUuznAmmUTQKhDZxEA719" target="_blank" rel="noopener noreferrer">しおり編集室</a></h3>
+      <p>しおりの作成・修正・削除と、公開サイトへの反映依頼。</p>
+      <div class="sub"><span class="mark">自分用・要Claudeログイン</span></div>
     </article>
   </div></section>
-  <section class="group"><h2 class="gh">家族</h2>
+  <section class="group g-game" id="game"><h2 class="gh">ゲーム</h2>
   <div class="grid">
-    <article class="card home">
-      <h2>HOME✦MISSION</h2>
-      <p>家族のルーティーンとToDoを管理して、担当者のスマホに通知します。完了するまで再通知し、家族の完了状況も一覧で見られます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/kazoku-todo/" target="_blank" rel="noopener noreferrer">HOME✦MISSIONを開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/kazoku-todo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/game-techo/" target="_blank" rel="noopener noreferrer">ゲーム手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/game-techo" target="_blank" rel="noopener noreferrer" aria-label="ゲーム手帖のGitHub">GitHub</a>
+      <p>発売月ごとの整理、評価と好みの分析、おすすめ。</p>
     </article>
-    <article class="card ham">
-      <h2>ハムスター手帖</h2>
-      <p>部屋の掃除と大掃除の前回日・次回日を管理します。周期から次回日を自動計算し、手でも直せます。Googleカレンダーへの登録もできます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/hamster-techo/" target="_blank" rel="noopener noreferrer">ハムスター手帖を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/hamster-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/game-techo/kouryaku/" target="_blank" rel="noopener noreferrer">攻略手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/game-techo" target="_blank" rel="noopener noreferrer" aria-label="攻略手帖のGitHub">GitHub</a>
+      <p>トロフィー一覧と攻略チャート。PSNの取得状況を自動で反映。</p>
     </article>
-    <article class="card home">
-      <h2>車、ちょっと借ります</h2>
-      <p>車を借りる時間（開始・返す時刻）を予約して共有します。メモや繰り返し設定、LINE通知にも対応しています。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/oya-kuruma/" target="_blank" rel="noopener noreferrer">車、ちょっと借ります を開く</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/p5x-techo/" target="_blank" rel="noopener noreferrer">P5X攻略手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/p5x-techo" target="_blank" rel="noopener noreferrer" aria-label="P5X攻略手帖のGitHub">GitHub</a>
+      <p>ペルソナ5: The Phantom X のガチャ計画とシナジー。</p>
     </article>
-    <article class="card lib">
-      <h2>お小遣い手帖</h2>
-      <p>毎月のお小遣いの収支と、いまの残高を見られます。専用リンクを一度開いた端末でだけ使えます。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/okozukai-techo/" target="_blank" rel="noopener noreferrer">お小遣い手帖を開く</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/kagemasu-techo/" target="_blank" rel="noopener noreferrer">カゲマス攻略手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/kagemasu-techo" target="_blank" rel="noopener noreferrer" aria-label="カゲマス攻略手帖のGitHub">GitHub</a>
+      <p>陰の実力者になりたくて！マスターオブガーデンの序盤の進め方と、毎日やること。</p>
     </article>
-    <article class="card ham">
-      <h2>食堂メモ手帖</h2>
-      <p>食堂のシフト表とメニュー表の写真を読み取って、月曜はじまりのメモカレンダーを作ります。自分の出勤日は緑の枠で目立ち、週の始めは丼・麺も載ります（Claudeへのログインが必要）。</p>
-      <a class="open" href="https://claude.ai/artifact/Ukqtwdeby9U5iirydB8djX" target="_blank" rel="noopener noreferrer">食堂メモ手帖を開く</a>
+    <article class="card">
+      <h3><a href="https://claude.ai/artifact/SCmsQtxWxgexdsYvfnawWy" target="_blank" rel="noopener noreferrer">幻水SP攻略ポータル</a></h3>
+      <p>幻想水滸伝 STAR LEAP の幻闘、周回、石板の編成。</p>
+      <div class="sub"><span class="mark">自分用・要Claudeログイン</span><a href="https://ykdtmnhnddsbba-jj.github.io/game-techo/kouryaku/#suikoden-star-leap" target="_blank" rel="noopener noreferrer">攻略手帖のチャート</a></div>
     </article>
-    <article class="card ham">
-      <h2>あみ図の森</h2>
-      <p>棒針編みの編み図の読み方を、物語とキャラクターといっしょに学べます。編んだ段数と時間の記録、トロフィー、部屋のもようがえつき（スマホ向け）。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/boubari-techo/" target="_blank" rel="noopener noreferrer">あみ図の森を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/boubari-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div></section>
+  <section class="group g-video" id="video"><h2 class="gh">アニメ・映画・ライブ</h2>
+  <div class="grid">
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/anime-techo/" target="_blank" rel="noopener noreferrer">アニメ手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/anime-techo" target="_blank" rel="noopener noreferrer" aria-label="アニメ手帖のGitHub">GitHub</a>
+      <p>評価と好みの分析、クール別のおすすめ。</p>
     </article>
-    <article class="card tsuki">
-      <h2>月下図書室</h2>
-      <p>インドネシア語を0から学ぶサイトです。単語・文法・かんたんな会話を短いレッスンで進めます。読み上げ、バッジ、きせかえつきで、覚えた単語が本棚に並びます（スマホ・タブレット向け）。</p>
-      <a class="open" href="https://ykdtmnhnddsbba-jj.github.io/indonesia-techo/" target="_blank" rel="noopener noreferrer">月下図書室を開く</a>
-      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/indonesia-techo" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/eiga-drama-techo/" target="_blank" rel="noopener noreferrer">映画ドラマ手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/eiga-drama-techo" target="_blank" rel="noopener noreferrer" aria-label="映画ドラマ手帖のGitHub">GitHub</a>
+      <p>観たい映画のメモと評価、クール別ドラマ、配信の確認。</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/live-techo/" target="_blank" rel="noopener noreferrer">ライブ手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/live-techo" target="_blank" rel="noopener noreferrer" aria-label="ライブ手帖のGitHub">GitHub</a>
+      <p>ライブの写真・セトリ・感想のタイムライン。次のライブのカウントダウンも。</p>
+      <div class="sub"><span class="mark">スマホ向け</span></div>
+    </article>
+  </div></section>
+  <section class="group g-nazo" id="nazo"><h2 class="gh">謎解き</h2>
+  <div class="grid">
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/nazotoki-techo/" target="_blank" rel="noopener noreferrer">謎解き手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/nazotoki-techo" target="_blank" rel="noopener noreferrer" aria-label="謎解き手帖のGitHub">GitHub</a>
+      <p>公演の感想、成績、教訓の記録。</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/webnazo-techo/" target="_blank" rel="noopener noreferrer">WEB謎手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/webnazo-techo" target="_blank" rel="noopener noreferrer" aria-label="WEB謎手帖のGitHub">GitHub</a>
+      <p>ブラウザだけで遊べるWEB謎のリンク集。クリア記録つき。</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://claude.ai/artifact/BTFYThbDRxHQ9idnEsA1gG" target="_blank" rel="noopener noreferrer">謎検の練習帳</a></h3>
+      <p>準1級をめざす練習問題。模試と苦手の分析つき。</p>
+      <div class="sub"><span class="mark">自分用</span></div>
+    </article>
+  </div></section>
+  <section class="group g-book" id="book"><h2 class="gh">本</h2>
+  <div class="grid">
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/booklog-library-check/" target="_blank" rel="noopener noreferrer">図書館手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/booklog-library-check" target="_blank" rel="noopener noreferrer" aria-label="図書館手帖のGitHub">GitHub</a>
+      <p>読みたい本が、池田町・神戸町の図書館にあるかを確認。</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/hon-techo/" target="_blank" rel="noopener noreferrer">本の手帖</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/hon-techo" target="_blank" rel="noopener noreferrer" aria-label="本の手帖のGitHub">GitHub</a>
+      <p>書籍補助で買う本選びと購入記録、補助の残り枠。</p>
+    </article>
+  </div></section>
+  <section class="group g-learn" id="learn"><h2 class="gh">学び・練習</h2>
+  <div class="grid">
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/portal/bijutsu-quiz/" target="_blank" rel="noopener noreferrer">美術検定4級クイズ</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/portal/tree/main/bijutsu-quiz" target="_blank" rel="noopener noreferrer" aria-label="美術検定4級クイズのGitHub">GitHub</a>
+      <p>公式テキストの100作品で4択10問。家族それぞれの成績を記録。</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/piano-note-trainer/" target="_blank" rel="noopener noreferrer">Piano Note Trainer</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/piano-note-trainer" target="_blank" rel="noopener noreferrer" aria-label="Piano Note TrainerのGitHub">GitHub</a>
+      <p>楽譜の音を読む練習。がちゃんの庭や部屋、服を飾れる。</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/boubari-techo/" target="_blank" rel="noopener noreferrer">あみ図の森</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/boubari-techo" target="_blank" rel="noopener noreferrer" aria-label="あみ図の森のGitHub">GitHub</a>
+      <p>棒針編みの編み図の読み方を、物語といっしょに学ぶ。</p>
+      <div class="sub"><span class="mark">スマホ向け</span></div>
+    </article>
+    <article class="card">
+      <h3><a href="https://ykdtmnhnddsbba-jj.github.io/indonesia-techo/" target="_blank" rel="noopener noreferrer">月下図書室</a></h3>
+      <a class="repo" href="https://github.com/ykdtmnhnddsbba-jj/indonesia-techo" target="_blank" rel="noopener noreferrer" aria-label="月下図書室のGitHub">GitHub</a>
+      <p>インドネシア語を0から。単語・文法・会話の短いレッスン。</p>
+      <div class="sub"><span class="mark">スマホ・タブレット向け</span></div>
     </article>
   </div></section>
   <footer>スマホではこのページをホーム画面に追加すると、1タップで各サイトへ移動できます。</footer>
