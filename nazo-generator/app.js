@@ -160,15 +160,30 @@ const vScore=()=>{const all=FAM.map(f=>({f,s:famStat(f.id)})),done=all.filter(x=
  <section class="band"><div class="in cols"><div class="stack2"><h3>5つの力（最近のヒントなし正解率）</h3>${bars(sk.map(x=>x))}</div>${exs.length?`<div class="stack2"><h3>模試の記録</h3>${bars(exs.slice(-8).reverse().map(e=>{const d=new Date(e.t);return[`${d.getMonth()+1}/${d.getDate()} ${e.type==='mini'?'ミニ':'フル'}`,e.score/100,`${e.score}点 ${e.grade}`]}))}</div>`:''}</div></section>
  <section class="band"><div class="in stack2"><h3>型ごとの成績（直近10問、ヒントなし正解率）</h3>${bars(done.sort((a,b)=>a.s.rate-b.s.rate).map(x=>[x.f.name,x.s.rate,`${pct(x.s.rate)}（${x.s.n}問）`]))}<p class="sub">まだ解いていない型：${E(all.filter(x=>!x.s.n).map(x=>x.f.name).join('、')||'なし')}</p>${fl.length?`<p class="sub">良問 ${fl.filter(f=>f.v==='good').length}件、おかしい ${fl.filter(f=>f.v==='odd').length}件を記録ずみ。Claude に「報告した問題を直して」と頼めます。</p>`:''}<p class="sub">${where}</p></div></section>`;
  main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{pref.fam=b.dataset.go;pref.lv='mix';savePref();next();location.hash='train'})};
+/* ---------- 年末年始の謎（外部リンク） ---------- */
+let lk='all';
+const LKS=[['web','ブラウザだけで遊べる','無料。登録もLINEもいりません。'],['x','一枚謎（Xの画像など）','投稿の画像を見て解きます。返信欄に答えが見えることがあるので、解くまで下へ進まないのがおすすめ。'],['line','LINEで遊ぶ','無料ですが、公式LINEの友だち登録が必要です。'],['pay','有料','買ってから遊ぶものです。']];
+const vLinks=()=>{const now=Date.now(),end=l=>l.until?new Date(l.until).getTime():0,over=l=>end(l)&&end(l)<now,did=l=>(data['link-'+l.id]||{}).v===1;
+ const day=l=>{const[,m,d]=l.until.slice(0,10).split('-').map(Number);return`${m}/${d}まで`};
+ const li=l=>`<li class="${did(l)?'did':''}"><div><h3><a href="${E(l.u)}" target="_blank" rel="noopener">${E(l.t)}</a></h3><p class="sub">${E(l.by)}、${l.d}公開${l.until?`、<b class="${over(l)?'':'bad'}">${over(l)?'受付終了':day(l)}</b>`:''}</p>${l.n?`<p>${E(l.n)}</p>`:''}</div><label><input type="checkbox" data-l="${l.id}" ${did(l)?'checked':''} aria-label="${E(l.t)}を解いた"><span>解いた</span></label></li>`;
+ const on=LINKS.filter(l=>lk==='all'||l.k===lk),soon=on.filter(l=>l.until&&!over(l)).sort((a,b)=>end(a)-end(b));
+ const sec=(h,s,L)=>L.length?`<section class="band"><div class="in stack2"><h2>${h}<small>${L.length}</small></h2>${s?`<p>${s}</p>`:''}<ul class="links">${L.map(li).join('')}</ul></div></section>`:'';
+ main.innerHTML=`<section class="band desk"><div class="in stack2"><h2>年末年始に公開された謎、${LINKS.length}件</h2><p>2026年の暮れから2027年の元日にかけて、いろいろな団体や作者が出した謎へのリンクです。答えは載せていません。</p>
+ <fieldset><legend>遊ぶ場所</legend><div class="seg">${[['all','すべて'],['web','ブラウザだけ'],['x','一枚謎'],['line','LINE'],['pay','有料']].map(([v,n])=>`<label><input type="radio" name="lk" value="${v}" ${lk===v?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
+ <p class="sub">解いた数 <b id="lkn">${LINKS.filter(did).length}</b> / ${LINKS.length}</p></div></section>
+ ${sec('締切があるもの','',soon)}${LKS.map(([k,h,s])=>sec(h,s,on.filter(l=>l.k===k&&!l.o&&(!l.until||over(l))).sort((a,b)=>over(a)-over(b)))).join('')}${sec('おみくじと小さなゲーム','謎よりも、運だめしや遊びが中心のものです。',on.filter(l=>l.o&&(!l.until||over(l))))}
+ <section class="band"><div class="in stack2"><p class="sub">${LINKS_AT}に集めました。公開日や期間は作者の告知で確かめていますが、すべてを最後まで遊んではいません。探すときに <a href="https://x.com/hane_chun/status/2139043206348337320" target="_blank" rel="noopener">HANEさんのまとめ</a>、<a href="https://note.com/answer_is_cocoa/n/n5bcee302582d" target="_blank" rel="noopener">A。COCOAさんのまとめ</a>も参考にしました。</p></div></section>`;
+ main.querySelectorAll('[name=lk]').forEach(r=>r.onchange=()=>{lk=r.value;vLinks();$(`[name=lk][value=${lk}]`).focus()});
+ main.querySelectorAll('[data-l]').forEach(c=>c.onchange=()=>{Store.put('link-'+c.dataset.l,{kind:'link',v:c.checked?1:0,t:Date.now()});data=Store.view();c.closest('li').classList.toggle('did',c.checked);$('#lkn').textContent=LINKS.filter(did).length})};
 /* ---------- 画面の切りかえ ---------- */
-const V={train:vTrain,four:vFour,exam:vExam,make:vMake,book:vBook,score:vScore};
+const V={train:vTrain,four:vFour,exam:vExam,make:vMake,links:vLinks,book:vBook,score:vScore};
 const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'train';
 let shown='';
-const show=top=>{const v=view();if(v!==shown&&cur&&shown==='train'){cur.used+=cur.end?0:(Date.now()-cur.t0)/1000}if(v!==shown&&cur&&v==='train')cur.t0=Date.now();if(v!==shown&&fo){if(shown==='four'&&!fo.s.end){fo.s.used+=(Date.now()-fo.t0)/1000;foSave()}fo.t0=Date.now()}shown=v;document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[v]();if(top)scrollTo(0,0)};
+const show=top=>{const v=view();if(v!==shown&&cur&&shown==='train'){cur.used+=cur.end?0:(Date.now()-cur.t0)/1000}if(v!==shown&&cur&&v==='train')cur.t0=Date.now();if(v!==shown&&fo){if(shown==='four'&&!fo.s.end){fo.s.used+=(Date.now()-fo.t0)/1000;foSave()}fo.t0=Date.now()}shown=v;document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[v]();const na=$('#nav a[aria-current]');if(na){const n=na.parentNode;n.scrollLeft=na.offsetLeft-n.offsetLeft-(n.clientWidth-na.offsetWidth)/2}if(top)scrollTo(0,0)};
 addEventListener('hashchange',()=>show(true));
 setInterval(()=>{const c=$('#clock');if(shown==='exam'&&ex&&!ex.s.done){if(exLeft()<=0)endEx();else{if(!document.hidden)tickEx();if(c)c.textContent='残り '+mmss(exLeft())}}else if(shown==='four'){if(c&&fo&&!fo.s.end){c.textContent=mmss(foSec());if(foSec()%10===0)try{localStorage.setItem(foKey,JSON.stringify({...fo.s,used:foSec()}))}catch(e){}}}else if(c&&cur&&!cur.end)c.textContent=mmss(secs())},1000);
 const start=d=>{if(d&&d.p){const p=NAZO.generate(d.p[0],d.p[1],d.p[2]);if(p){load(p);Object.assign(cur,d.c)}}show();if(d&&d.v&&$('#ans'))$('#ans').value=d.v;
- Store.boot(()=>{data=Store.view();if(shown==='score')vScore();else if(shown==='exam'&&!ex)vExTop()});data=Store.view();
+ Store.boot(()=>{data=Store.view();if(shown==='score')vScore();else if(shown==='links'){const f=document.activeElement;if(!f||!f.dataset||!f.dataset.l)vLinks()}else if(shown==='exam'&&!ex)vExTop()});data=Store.view();
  if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;if(s&&shown==='train'&&!cur.end){const v=$('#ans')&&$('#ans').value;const had=document.activeElement===$('#ans');vTrain();if($('#ans')){$('#ans').value=v||'';if(had)$('#ans').focus()}}}).catch(()=>{})};
 const hot=window.claude&&claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>cur&&!cur.back?{p:[cur.p.fam,cur.p.seed,cur.p.lv],c:{hint:cur.hint,miss:cur.miss,note:cur.note,end:cur.end,used:secs()},v:$('#ans')?$('#ans').value:''}:{});
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});

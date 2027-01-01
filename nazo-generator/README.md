@@ -10,6 +10,7 @@
 | icons.js | イラスト（Fluent Emoji） |
 | engine.js | 出題エンジン。36の型と4枚謎（仕掛け7種）。作る、解いて確かめる、答えが1つでなければ作り直す |
 | genre.js | 謎検の公開ジャンル7回分と型の対応、出典 |
+| links.js | 2026〜2027年の年末年始に公開された謎へのリンク77件。ほかのサイトでも使える形 |
 | store.js | 記録の保存（claude.ai のデータベース。使えないときは端末） |
 | app.js / style.css | 画面 |
 | dev/t1.js | 全部の型を30問ずつ作る確認（`node dev/t1.js`、型の指定は `node dev/t1.js yaji,poly`） |
